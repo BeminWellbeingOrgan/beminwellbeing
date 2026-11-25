@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Wellbeing Hub — a fun, friendly place for Year 7 to 9 students to discover strengths, hobbies, daily quests, badges and ways to make a positive difference."
+    />
+    <title>Wellbeing Hub | Discover the awesome in you</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/extras.css" />
+  </head>
+
+  <body data-page="home">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- Shared navbar is rendered into here by js/app.js -->
+    <header class="site-header" id="site-header"></header>
+
+    <main id="main">
+      <!-- ============ HERO ============ -->
+      <section class="hero">
+        <div class="container hero__inner">
+          <div class="hero__content" data-reveal>
+            <span class="eyebrow">Year 7–9 Wellbeing Passion Project</span>
+            <h1 class="hero__title">
+              Discover the <span class="gradient-text">awesome</span> in you.
+            </h1>
+            <p class="hero__lead">
+              A fun, friendly space to find your personal strengths, try new
+              hobbies, and learn how you can make a positive difference — one
+              small step at a time.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary btn--large" href="strengths.html">
+                Find my strengths <span aria-hidden="true">→</span>
+              </a>
+              <a class="btn btn--secondary btn--large" href="games.html">
+                Play a brain game
+              </a>
+            </div>
+            <div class="hero__meta">
+              <span class="hero__meta-item">🔒 Private — no sign-up</span>
+              <span class="hero__meta-item">🎯 Year 7–9 difficulty</span>
+              <span class="hero__meta-item">🏅 Badges &amp; daily quests</span>
+            </div>
+          </div>
+
+          <div class="hero__art" data-reveal aria-hidden="true">
+            <div class="blob blob--one"></div>
+            <div class="blob blob--two"></div>
+
+            <div class="float-card float-card--strength">
+              <span class="float-card__icon">🌱</span>
+              <span>
+                <strong>Growth</strong>
+                <small>You keep getting better</small>
+              </span>
+            </div>
+
+            <div class="float-card float-card--kindness">
+              <span class="float-card__icon">💛</span>
+              <span>
+                <strong>Kindness</strong>
+                <small>You care about others</small>
+              </span>
+            </div>
+
+            <div class="float-card float-card--curiosity">
+              <span class="float-card__icon">🔍</span>
+              <span>
+                <strong>Curiosity</strong>
+                <small>You love to explore</small>
+              </span>
+            </div>
+
+            <div class="hero__badge">
+              <span>★</span>
+              <span>100% you</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero__wave" aria-hidden="true"></div>
+      </section>
+
+      <!-- ============ QUICK FACTS STRIP ============ -->
+      <section class="strip" aria-label="Why students like the hub">
+        <div class="container strip__grid">
+          <div class="strip__item">
+            <span class="strip__icon" aria-hidden="true">🎯</span>
+            <span>
+              <strong>5 interactive zones</strong>
+              <small>Surveys, games, quests &amp; badges</small>
+            </span>
+          </div>
+          <div class="strip__item">
+            <span class="strip__icon" aria-hidden="true">🔐</span>
+            <span>
+              <strong>Private by default</strong>
+              <small>Results stay on this device</small>
+            </span>
+          </div>
+          <div class="strip__item">
+            <span class="strip__icon" aria-hidden="true">😊</span>
+            <span>
+              <strong>No right or wrong</strong>
+              <small>Everyone's mix is different</small>
+            </span>
+          </div>
+          <div class="strip__item">
+            <span class="strip__icon" aria-hidden="true">📱</span>
+            <span>
+              <strong>Works anywhere</strong>
+              <small>Computer, tablet or phone</small>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DAILY TASKS ============ -->
+      <section class="section section--tint" id="daily-section">
+        <div class="container">
+          <div class="daily-panel" id="daily-panel" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ============ FEATURE CARDS ============ -->
+      <section class="section" id="features">
+        <div class="container">
+          <header class="section__head" data-reveal>
+            <span class="eyebrow">Explore the hub</span>
+            <h2>Choose your adventure</h2>
+            <p>
+              Every path helps you learn something new about yourself. Pick one,
+              or try them all — there is no score to get and nothing to prove.
+            </p>
+          </header>
+
+          <div class="feature-grid">
+            <article
+              class="feature-card"
+              data-reveal
+              style="--card-accent: var(--primary); --card-soft: var(--primary-soft)"
+            >
+              <div class="feature-card__icon" aria-hidden="true">🧭</div>
+              <h3>Discover Your Strengths</h3>
+              <p>
+                Answer quick, fun questions and see which strengths shine
+                brightest for you, with simple ideas for everyday life.
+              </p>
+              <a class="feature-card__link" href="strengths.html">
+                Start survey <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article
+              class="feature-card"
+              data-reveal
+              style="--card-accent: var(--secondary); --card-soft: var(--secondary-soft)"
+            >
+              <div class="feature-card__icon" aria-hidden="true">🎨</div>
+              <h3>Discover Your Hobbies</h3>
+              <p>
+                Find activities you might love and learn how each one can help
+                you grow a strength you already have.
+              </p>
+              <a class="feature-card__link" href="hobbies.html">
+                Find hobbies <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article
+              class="feature-card"
+              data-reveal
+              style="--card-accent: var(--pink); --card-soft: var(--pink-soft)"
+            >
+              <div class="feature-card__icon" aria-hidden="true">🌍</div>
+              <h3>What Good Can You Do?</h3>
+              <p>
+                Turn your strengths into small acts of kindness for friends,
+                family, school and your community.
+              </p>
+              <a class="feature-card__link" href="good.html">
+                See challenges <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article
+              class="feature-card"
+              data-reveal
+              style="--card-accent: var(--blue); --card-soft: var(--blue-soft)"
+            >
+              <div class="feature-card__icon" aria-hidden="true">🧠</div>
+              <h3>Brain Games</h3>
+              <p>
+                Play the IQ Challenge with real brain teasers, plus memory,
+                maths and reaction games. Just for fun — not an official IQ test.
+              </p>
+              <a class="feature-card__link" href="games.html">
+                Play now <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article
+              class="feature-card"
+              data-reveal
+              style="--card-accent: var(--accent); --card-soft: var(--accent-soft)"
+            >
+              <div class="feature-card__icon" aria-hidden="true">📊</div>
+              <h3>My Progress</h3>
+              <p>
+                See your results, scores, streak and badges, and edit your
+                profile — all in one happy place that belongs only to you.
+              </p>
+              <a class="feature-card__link" href="progress.html">
+                View progress <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HOW IT WORKS ============ -->
+      <section class="section section--tint" id="how-it-works">
+        <div class="container">
+          <header class="section__head" data-reveal>
+            <span class="eyebrow">How it works</span>
+            <h2>Simple, step by step</h2>
+            <p>You are in control. Go at your own pace and stop any time.</p>
+          </header>
+
+          <div class="steps">
+            <article class="step" data-reveal>
+              <h3>Set up once</h3>
+              <p>
+                Tell us your name, age, year level and interests. We remember
+                them on this device so the hub fits you every time.
+              </p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>Answer a few questions</h3>
+              <p>
+                Pick the answers that feel most like you. They are about everyday
+                situations, not tricky knowledge.
+              </p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>See your results</h3>
+              <p>
+                Get a friendly snapshot of your strengths and hobby ideas, with
+                clear explanations for each one.
+              </p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>Try something small</h3>
+              <p>
+                Choose a game, hobby or kind challenge and watch your confidence
+                grow bit by bit.
+              </p>
+            </article>
+          </div>
+
+          <div class="demo-progress" data-reveal>
+            <div class="demo-progress__label">
+              <span>Example journey</span>
+              <span>2 of 4 steps</span>
+            </div>
+            <div
+              class="progress"
+              role="progressbar"
+              aria-label="Example journey progress"
+              aria-valuenow="65"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div class="progress__bar" style="width: 65%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ STRENGTH PREVIEW ============ -->
+      <section class="section" id="strengths-preview">
+        <div class="container">
+          <header class="section__head" data-reveal>
+            <span class="eyebrow">There are many kinds of strong</span>
+            <h2>Strengths look different on everyone</h2>
+          </header>
+
+          <div class="chip-cloud" data-reveal>
+            <span class="chip" style="--chip-bg: var(--primary-soft); --chip-color: var(--primary)">🌟 Confidence</span>
+            <span class="chip" style="--chip-bg: var(--secondary-soft); --chip-color: var(--secondary-dark)">💛 Kindness</span>
+            <span class="chip" style="--chip-bg: var(--pink-soft); --chip-color: var(--pink)">🔍 Curiosity</span>
+            <span class="chip" style="--chip-bg: var(--accent-soft); --chip-color: #c77d0a">🎨 Creativity</span>
+            <span class="chip" style="--chip-bg: var(--blue-soft); --chip-color: var(--blue)">🧩 Problem-solving</span>
+            <span class="chip" style="--chip-bg: var(--primary-soft); --chip-color: var(--primary)">🤝 Teamwork</span>
+            <span class="chip" style="--chip-bg: var(--secondary-soft); --chip-color: var(--secondary-dark)">🌱 Perseverance</span>
+            <span class="chip" style="--chip-bg: var(--pink-soft); --chip-color: var(--pink)">👂 Listening</span>
+            <span class="chip" style="--chip-bg: var(--accent-soft); --chip-color: #c77d0a">⚡ Leadership</span>
+          </div>
+
+          <p class="preview-note" data-reveal>
+            Nobody has every strength, and nobody has none. This hub celebrates
+            the mix that makes you, you.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ PRIVACY CALLOUT ============ -->
+      <section class="section">
+        <div class="container">
+          <div class="callout" data-reveal>
+            <div class="callout__icon" aria-hidden="true">🔐</div>
+            <div>
+              <h2>Your answers stay yours</h2>
+              <p>
+                Your details and results are saved only on this device so you can
+                find them again later. No accounts, no emails, no sharing — and
+                you can clear everything from the Progress page whenever you like.
+              </p>
+            </div>
+            <a class="btn btn--outline" href="progress.html">See my progress</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FINAL CTA ============ -->
+      <section class="section section--cta">
+        <div class="container">
+          <div class="cta-panel" data-reveal>
+            <span class="eyebrow eyebrow--light">Ready when you are</span>
+            <h2>Small steps. Big discoveries.</h2>
+            <p>
+              Start with one survey, one game, or one kind act. You might
+              surprise yourself.
+            </p>
+            <div class="hero__actions hero__actions--center">
+              <a class="btn btn--light btn--large" href="strengths.html">
+                Begin the strengths survey
+              </a>
+              <a class="btn btn--ghost-light btn--large" href="good.html">
+                Find a kind challenge
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared footer is rendered into here by js/app.js -->
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/badges.js"></script>
+    <script src="js/daily.js"></script>
+  </body>
+</html>

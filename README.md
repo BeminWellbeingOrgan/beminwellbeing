@@ -1,0 +1,121 @@
+# Wellbeing Hub
+
+A friendly, interactive website for a **Year 7–9 Wellbeing Passion Project** on the topic **Personal Strengths**, with one-time setup, level-based difficulty, daily quests, badges and streaks.
+
+Built as a simple static site: **HTML + CSS + JavaScript only**. No installs, no build step, no accounts. It works from a folder and can be hosted for free on GitHub Pages, Netlify or similar.
+
+---
+
+## Folder structure
+
+```
+Wellbeing CAT/
+├── index.html          # Homepage, daily quests, feature cards, privacy, CTA
+├── strengths.html      # Feature 1: 18-question strengths survey
+├── hobbies.html        # Feature 2: 10-question hobbies survey (interest-weighted)
+├── good.html           # Feature 3: 15 kind challenges + "Picked for you"
+├── games.html          # Feature 4: four games + Year 7/8/9 difficulty bar
+├── progress.html       # Feature 5: dashboard, profile editor, badges, streak
+├── css/
+│   ├── styles.css      # Design system: colours, buttons, cards, layout, animations
+│   ├── surveys.css     # Survey screens, options and result cards
+│   ├── games.css       # Game cards, quiz options, memory grid, reaction pad
+│   ├── pages.css       # Challenges and progress dashboard
+│   └── extras.css      # Onboarding, daily tasks, badges, profile card, level bar
+├── js/
+│   ├── app.js          # Shared nav + footer, reveals, toast and storage helpers
+│   ├── profile.js      # One-time entry form + visit streak
+│   ├── badges.js       # Badge definitions and unlocking
+│   ├── daily.js        # Three fresh tasks each day, based on interests
+│   ├── survey-engine.js# Shared survey UI, scoring, saving and results
+│   ├── strengths-data.js / hobbies-data.js  # Real questions + result copy
+│   ├── iq-data.js      # Ten IQ questions per year level (7, 8, 9)
+│   ├── strengths.js / hobbies.js            # Tiny page starters
+│   └── good.js / games.js / progress.js     # Feature behaviour
+└── README.md           # This file
+```
+
+Every page loads `app.js` → `profile.js` → `badges.js` → `daily.js` before its own feature script. The two surveys share `js/survey-engine.js`, so question flow, scoring and saving are identical on both pages.
+
+---
+
+## How to view it
+
+**Easiest:** double-click `index.html` to open it in your browser.
+
+**Recommended (nicer URLs):**
+
+```bash
+cd "Wellbeing CAT"
+python3 -m http.server 8000
+```
+
+Then visit <http://localhost:8000>.
+
+---
+
+## What works now
+
+| Feature | What happens |
+| --- | --- |
+| One-time entry | First visit asks for name, age, year level (7/8/9) and interests. Saved locally and remembered on every page. Edit any time from **My Progress**. |
+| Difficulty | IQ Challenge has ten real questions per year level. Quick Maths generates easier sums for Year 7, two-step/division for Year 8 and algebra, indices, percentages and gradients for Year 9. Change difficulty from the bar on the games page. |
+| Surveys | 18 strengths questions and 10 hobbies questions with real scoring and friendly results. Hobby results give a small boost to hobbies linked to the interests entered at setup. |
+| Challenges | 15 real kind challenges with filters, done/undo, strength tips and three interest-based picks. |
+| Daily quests | Three fresh prompts each day on the homepage, chosen from saved interests and worded for the chosen year level. |
+| Badges | 14 achievements unlock quietly after surveys, games, challenges, daily quests and streaks. Shown on **My Progress**. |
+| Streak | Visit streak counts consecutive days and is shown on the homepage and dashboard. |
+| Privacy | Everything lives in this browser under `wellbeingHub:` keys. **Clear my data** removes all of it, including the profile, and asks the setup questions again. |
+
+---
+
+## Build history
+
+| Step | What was built |
+| --- | --- |
+| ✅ 1 | Homepage, navigation, design system, working placeholder pages |
+| ✅ 2 | Discover Your Strengths survey + results (18 real questions) |
+| ✅ 3 | Discover Your Hobbies survey + recommendations (10 real questions) |
+| ✅ 4 | What Good Can You Do? challenges (15 real challenges with filters) |
+| ✅ 5 | Four playable brain games with saved best scores and real IQ questions |
+| ✅ 6 | Personal Progress dashboard + clear data |
+| ✅ 7 | Polish wording, responsive layout and DOM-level audit (`test-site.js`, 143 checks) |
+| ✅ 8 | One-time profile, Year 7/8/9 difficulty, daily quests, badges, interest picks, streak counter |
+
+> All five feature pages are **live**. Surveys ask real questions, games are playable and every result is saved locally for the Progress page.
+
+---
+
+## Design system quick reference
+
+Defined at the top of `css/styles.css` in `:root`:
+
+- **Primary purple** `#6c5ce7` — main actions and highlights
+- **Secondary teal** `#00b894` — success, growth, positive feedback
+- **Accent orange** `#ffb142`, **pink** `#fd79a8`, **blue** `#0984e3` — variety
+- **Rounded corners** via `--radius`, `--radius-lg`, `--radius-pill`
+- **Soft shadows** via `--shadow-sm`, `--shadow`, `--shadow-lg`
+- **Font** Nunito with friendly system fallbacks
+
+Reusable classes you can use on any new page:
+
+- `.btn`, `.btn--primary`, `.btn--secondary`, `.btn--outline`, `.btn--light`
+- `.card`, `.feature-grid`, `.step`, `.chip`, `.callout`, `.cta-panel`
+- `.progress` + `.progress__bar` (set the bar's `style="width: X%"`)
+- `.eyebrow`, `.gradient-text`, `.toast`, `[data-reveal]`
+- `.onboarding`, `.interest-chip`, `.daily-panel`, `.badge-grid`, `.level-chip`, `.picked-note`
+
+---
+
+## Privacy promise
+
+The setup screen asks for a first name, age, year level and interests. These are stored only in the browser's `localStorage`, with keys prefixed `wellbeingHub:` via `WellbeingHub.storage`. Nothing is sent anywhere and there are no accounts or emails. The **Clear my data** button on the Progress page deletes every saved value (including the profile) and cannot be undone.
+
+---
+
+## Tone reminders
+
+- Everyone has different strengths — never rank or judge users.
+- Say "a strength you might already have", not "you are bad at…".
+- Games are for fun and practice, **not** official IQ tests.
+- Keep sentences short and friendly for Year 7–9 readers.

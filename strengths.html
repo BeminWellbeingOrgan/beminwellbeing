@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Discover your personal strengths with a fun, friendly survey in the Wellbeing Hub." />
+    <title>Discover Your Strengths | Wellbeing Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/surveys.css" />
+    <link rel="stylesheet" href="css/extras.css" />
+  </head>
+
+  <body data-page="strengths">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header" id="site-header"></header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="container page-hero__inner" data-reveal>
+          <div class="page-hero__icon" aria-hidden="true">🧭</div>
+          <span class="eyebrow">Feature 01 · Strengths survey</span>
+          <h1>Discover Your Strengths</h1>
+          <p>
+            Answer a few everyday questions and see which strengths shine brightest for you — with simple ideas for using them at school, at home and with friends.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--survey">
+        <div class="container">
+          <div class="survey" id="survey-root" aria-live="polite">
+            <div class="survey__screen survey__intro">
+              <p>Loading the survey…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <header class="section__head" data-reveal>
+            <span class="eyebrow">Good to know</span>
+            <h2>There are no wrong answers</h2>
+          </header>
+          <div class="steps">
+            <article class="step" data-reveal>
+              <h3>Be honest, not perfect</h3>
+              <p>Pick what feels most like you on an ordinary day, not what you wish was true.</p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>Everyone is different</h3>
+              <p>Nobody has every strength and nobody has none. Your mix is yours.</p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>Your results stay here</h3>
+              <p>They are saved only on this device. You can clear them from My Progress.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/app.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/badges.js"></script>
+    <script src="js/daily.js"></script>
+    <script src="js/strengths-data.js"></script>
+    <script src="js/survey-engine.js"></script>
+    <script src="js/strengths.js"></script>
+  </body>
+</html>

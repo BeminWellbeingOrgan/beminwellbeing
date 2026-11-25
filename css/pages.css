@@ -1,0 +1,531 @@
+/* ============================================================
+   Wellbeing Hub — Challenges & Progress page styles
+   Loaded after styles.css on good.html and progress.html
+   ============================================================ */
+
+[hidden] {
+  display: none !important;
+}
+
+.section--survey {
+  padding-top: 56px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Kind challenges ---------- */
+.good-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1000px;
+  margin: 0 auto 24px;
+  padding: 26px 30px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+  border: 1px solid rgba(108, 92, 231, 0.12);
+}
+
+.good-summary h2 {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  margin-bottom: 4px;
+}
+
+.good-summary p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.good-summary__meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.good-summary__meter .progress {
+  flex: 1;
+}
+
+.good-summary__meter strong {
+  font-size: 0.9rem;
+  color: var(--primary);
+}
+
+.personal-tip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: 1000px;
+  margin: 0 auto 26px;
+  padding: 18px 22px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.personal-tip__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 1.3rem;
+}
+
+.personal-tip strong {
+  display: block;
+}
+
+.personal-tip p {
+  margin: 2px 0 0;
+  color: #8a6522;
+  font-size: 0.9rem;
+}
+
+.personal-tip .btn {
+  margin-left: auto;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.filter-chip {
+  padding: 9px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.filter-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.filter-chip.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  max-width: 1000px;
+  margin-inline: auto;
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 22px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.challenge-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.challenge-card.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.challenge-card.is-done {
+  border-color: var(--secondary);
+  background: linear-gradient(180deg, var(--secondary-soft), #fff 60%);
+}
+
+.challenge-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.challenge-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--primary-soft);
+  font-size: 1.4rem;
+}
+
+.challenge-card__cat {
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.challenge-card h3 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.challenge-card > p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.challenge-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.challenge-card__tags span {
+  font-size: 0.78rem;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.challenge-card__tags span + span {
+  background: var(--accent-soft);
+  color: #a4660a;
+}
+
+.challenge-card__steps {
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+
+.challenge-card__steps summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--primary);
+}
+
+.challenge-card__steps ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.challenge-card__steps li + li {
+  margin-top: 5px;
+}
+
+.challenge-card > .btn {
+  margin-top: auto;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--muted);
+}
+
+.empty-state span {
+  font-size: 2.4rem;
+}
+
+.empty-state h3 {
+  margin: 10px 0 4px;
+}
+
+/* ---------- Progress dashboard ---------- */
+.progress-overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 1000px;
+  margin: 0 auto 22px;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 22px 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 1.9rem;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.stat-card span {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.journey-meter {
+  max-width: 1000px;
+  margin: 0 auto 30px;
+}
+
+.journey-panel {
+  max-width: 1000px;
+  margin: 0 auto 30px;
+  padding: 26px 28px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.journey-panel h2 {
+  font-size: 1.3rem;
+}
+
+.journey-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+}
+
+.journey-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.journey-list__check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--muted);
+  font-weight: 900;
+  font-size: 0.82rem;
+}
+
+.journey-list li.is-done .journey-list__check {
+  background: var(--secondary);
+  color: #fff;
+}
+
+.journey-list a {
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.journey-list small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.journey-list li.is-done small {
+  color: var(--secondary-dark);
+}
+
+.progress-empty {
+  max-width: 1000px;
+  margin: 0 auto 30px;
+  padding: 40px 20px;
+  text-align: center;
+  background: #fff;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.progress-empty span {
+  font-size: 2.6rem;
+}
+
+.progress-encouragement {
+  max-width: 1000px;
+  margin: 0 auto 30px;
+}
+
+.progress-sections {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  max-width: 1000px;
+  margin: 0 auto 30px;
+}
+
+.progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-section header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-section h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.progress-section__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  font-size: 1.2rem;
+}
+
+.progress-section p {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.progress-section .chip-cloud--saved {
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.progress-section__link {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.recent-list li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.recent-list li:last-child {
+  border-bottom: 0;
+}
+
+.game-records li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.game-records strong {
+  color: var(--text);
+}
+
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  border: 2px dashed #d6305a;
+  border-radius: var(--radius-lg);
+  background: #fff7f9;
+}
+
+.danger-zone h3 {
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.danger-zone p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.danger-zone .btn {
+  border-color: #d6305a;
+  color: #d6305a;
+}
+
+.danger-zone .btn:hover {
+  background: #fff0f4;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .progress-overview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .journey-list,
+  .progress-sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .section--survey {
+    padding-top: 36px;
+  }
+
+  .good-summary,
+  .personal-tip,
+  .journey-panel,
+  .progress-section,
+  .danger-zone {
+    padding: 20px;
+  }
+
+  .personal-tip .btn {
+    margin-left: 0;
+  }
+
+  .journey-list li {
+    flex-wrap: wrap;
+  }
+
+  .journey-list small {
+    margin-left: 40px;
+  }
+}

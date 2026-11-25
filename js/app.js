@@ -1,0 +1,239 @@
+/* ============================================================
+   Wellbeing Hub — shared app behaviour
+   - renders the same navbar + footer on every page
+   - mobile menu, active-link highlighting, scroll reveals
+   - tiny toast + localStorage helpers for later features
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  // Marks that JavaScript is available (CSS uses this for reveal animations).
+  document.documentElement.classList.add("js");
+
+  /* The single source of truth for navigation.
+     When a new feature page is ready, only this list needs updating. */
+  var NAV_ITEMS = [
+    { key: "home", label: "Home", href: "index.html" },
+    { key: "strengths", label: "Strengths", href: "strengths.html" },
+    { key: "hobbies", label: "Hobbies", href: "hobbies.html" },
+    { key: "good", label: "Do Good", href: "good.html" },
+    { key: "games", label: "Brain Games", href: "games.html" },
+    { key: "progress", label: "My Progress", href: "progress.html", cta: true }
+  ];
+
+  function navLinksHTML() {
+    return NAV_ITEMS.map(function (item) {
+      return (
+        '<li><a class="nav__link' +
+        (item.cta ? " nav__link--cta" : "") +
+        '" href="' +
+        item.href +
+        '" data-nav="' +
+        item.key +
+        '">' +
+        item.label +
+        "</a></li>"
+      );
+    }).join("");
+  }
+
+  function renderHeader() {
+    var mount = document.getElementById("site-header");
+    if (!mount) return;
+
+    mount.innerHTML =
+      '<nav class="nav container" aria-label="Main navigation">' +
+      '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
+      '<span class="brand__mark" aria-hidden="true">✨</span>' +
+      '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
+      "</a>" +
+      '<button class="nav__toggle" id="navToggle" type="button" ' +
+      'aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">' +
+      "<span></span><span></span><span></span>" +
+      "</button>" +
+      '<ul class="nav__list" id="primaryNav">' +
+      navLinksHTML() +
+      "</ul>" +
+      "</nav>";
+  }
+
+  function renderFooter() {
+    var mount = document.getElementById("site-footer");
+    if (!mount) return;
+
+    mount.innerHTML =
+      '<div class="container footer__grid">' +
+      "<div>" +
+      '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
+      '<span class="brand__mark" aria-hidden="true">✨</span>' +
+      '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
+      "</a>" +
+      "<p>A friendly space for Year 7–9 students to discover strengths, try new hobbies and do a little more good each day.</p>" +
+      "</div>" +
+      "<div>" +
+      "<h3>Explore</h3>" +
+      '<ul class="footer__links">' +
+      NAV_ITEMS.map(function (item) {
+        return '<li><a href="' + item.href + '">' + item.label + "</a></li>";
+      }).join("") +
+      "</ul>" +
+      "</div>" +
+      "<div>" +
+      "<h3>Remember</h3>" +
+      '<p class="footer__note">“Everyone has different strengths. Yours are enough.”</p>' +
+      "</div>" +
+      "</div>" +
+      '<div class="container footer__bottom">' +
+      "<p>© <span id=\"year\"></span> Wellbeing Hub · Year 7–9 Passion Project</p>" +
+      "<p>Made with care 💙</p>" +
+      "</div>";
+  }
+
+  renderHeader();
+  renderFooter();
+
+  // Footer year.
+  var yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  // Active navigation link.
+  var currentPage = document.body.dataset.page || "home";
+  document.querySelectorAll(".nav__link").forEach(function (link) {
+    if (link.dataset.nav === currentPage) {
+      link.classList.add("is-active");
+      link.setAttribute("aria-current", "page");
+    }
+  });
+
+  // Mobile menu.
+  var toggle = document.getElementById("navToggle");
+  var list = document.getElementById("primaryNav");
+
+  if (toggle && list) {
+    function closeMenu() {
+      list.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open menu");
+    }
+
+    toggle.addEventListener("click", function () {
+      var isOpen = list.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      toggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+    });
+
+    list.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeMenu();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 860) closeMenu();
+    });
+  }
+
+  // Scroll reveal animations (with graceful fallback).
+  var revealItems = document.querySelectorAll("[data-reveal]");
+
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    revealItems.forEach(function (item) {
+      observer.observe(item);
+    });
+  } else {
+    revealItems.forEach(function (item) {
+      item.classList.add("in-view");
+    });
+  }
+
+  // Small toast helper used by later surveys and games.
+  var toastTimer;
+
+  function showToast(message, type) {
+    var toast = document.getElementById("toast");
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.className = "toast toast--" + (type || "info") + " is-visible";
+
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 3200);
+  }
+
+  /* Private-by-design storage.
+     Everything is saved on THIS device only, with a shared prefix so the
+     Progress page can read results from every feature later on. */
+  var PREFIX = "wellbeingHub:";
+
+  var storage = {
+    get: function (key, fallback) {
+      try {
+        var raw = window.localStorage.getItem(PREFIX + key);
+        if (raw === null) return fallback === undefined ? null : fallback;
+        return JSON.parse(raw);
+      } catch (error) {
+        return fallback === undefined ? null : fallback;
+      }
+    },
+    set: function (key, value) {
+      try {
+        window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+    remove: function (key) {
+      try {
+        window.localStorage.removeItem(PREFIX + key);
+      } catch (error) {
+        /* Storage may be disabled — fail quietly. */
+      }
+    },
+    clearAll: function () {
+      try {
+        Object.keys(window.localStorage)
+          .filter(function (key) {
+            return key.indexOf(PREFIX) === 0;
+          })
+          .forEach(function (key) {
+            window.localStorage.removeItem(key);
+          });
+      } catch (error) {
+        /* Storage may be disabled — fail quietly. */
+      }
+    }
+  };
+
+  // Public API for the feature scripts we add in later steps.
+  window.WellbeingHub = {
+    nav: NAV_ITEMS,
+    storage: storage,
+    showToast: showToast,
+    escapeHTML: function (value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  };
+})();
