@@ -450,7 +450,7 @@
         title: chosen ? chosen.title : id,
         date: new Date().toISOString()
       });
-      hub.showToast("Nice work! Challenge complete 🎉", "success");
+      hub.showToast("Nice work! Challenge complete", "success");
     }
 
     save();

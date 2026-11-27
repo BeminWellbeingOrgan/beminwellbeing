@@ -204,7 +204,7 @@
       close();
       document.dispatchEvent(new CustomEvent("wellbeinghub:profile"));
       hub.showToast(
-        editing ? "Your profile was updated ✓" : "Welcome, " + name + "! 🎉",
+        editing ? "Your profile was updated ✓" : "Welcome, " + name + "!",
         "success"
       );
       if (hub.badges) hub.badges.check();

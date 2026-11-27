@@ -568,6 +568,211 @@
   border-top: 1px solid var(--border);
 }
 
+/* ---------- Tic Tac Toe ---------- */
+.ttt-game {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.ttt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.ttt-toolbar strong {
+  font-family: var(--font-display);
+}
+
+.ttt-modes {
+  display: flex;
+  gap: 6px;
+}
+
+.ttt-modes button {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ttt-modes button.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #090c11;
+}
+
+.ttt-score {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.ttt-score strong {
+  margin-right: 4px;
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+  gap: 8px;
+}
+
+.ttt-cell {
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ttt-cell:not(.is-x):not(.is-o):hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.ttt-cell.is-x {
+  color: var(--primary);
+}
+
+.ttt-cell.is-o {
+  color: var(--secondary);
+}
+
+.ttt-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Snake ---------- */
+.snake-game {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.snake-board {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 420px);
+  aspect-ratio: 1 / 1;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.snake-cell {
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.snake-cell.is-body {
+  background: var(--secondary);
+}
+
+.snake-cell.is-head {
+  background: var(--primary);
+  box-shadow: 0 0 12px rgba(184, 242, 77, 0.55);
+}
+
+.snake-cell.is-food {
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.snake-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(2, 46px);
+  gap: 6px;
+  justify-content: center;
+}
+
+.snake-pad button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.snake-pad button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.snake-up { grid-column: 2; grid-row: 1; }
+.snake-left { grid-column: 1; grid-row: 2; }
+.snake-down { grid-column: 2; grid-row: 2; }
+.snake-right { grid-column: 3; grid-row: 2; }
+
+/* ---------- Sequence Flash ---------- */
+.sequence-game {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.sequence-instructions {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sequence-pads {
+  display: grid;
+  grid-template-columns: repeat(2, 110px);
+  gap: 10px;
+}
+
+.sequence-pad {
+  height: 110px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.12s, box-shadow 0.12s;
+}
+
+.sequence-pad--0 { background: rgba(184, 242, 77, 0.14); color: var(--primary); }
+.sequence-pad--1 { background: rgba(74, 217, 196, 0.14); color: var(--secondary); }
+.sequence-pad--2 { background: rgba(255, 177, 102, 0.14); color: var(--accent); }
+.sequence-pad--3 { background: rgba(106, 168, 255, 0.14); color: var(--blue); }
+
+.sequence-pad.is-lit {
+  transform: scale(1.05);
+  filter: brightness(1.5);
+  box-shadow: 0 0 30px currentColor;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
   .quiz-options {
@@ -576,6 +781,26 @@
 
   .memory-grid {
     gap: 8px;
+  }
+
+  .ttt-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 300px);
+  }
+
+  .ttt-cell {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    font-size: 2rem;
+  }
+
+  .sequence-pads {
+    grid-template-columns: repeat(2, minmax(0, 120px));
+  }
+
+  .sequence-pad {
+    height: 100px;
   }
 
   .reaction-pad {

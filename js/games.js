@@ -36,7 +36,7 @@
       icon: "🃏",
       name: "Memory Match",
       tag: "Memory",
-      desc: "Flip the cards and find all six matching pairs.",
+      desc: "Flip the cards and find every pair. More pairs for older years.",
       unit: "moves",
       betterHigh: false
     },
@@ -84,6 +84,33 @@
       desc: "Eight silly either-or questions, then a fun label based on your picks.",
       unit: "rounds played",
       betterHigh: true
+    },
+    {
+      id: "tictactoe",
+      icon: "⭕",
+      name: "Tic Tac Toe",
+      tag: "Vs bot & friend",
+      desc: "Best of three rounds. Beat the bot or play side-by-side on one device.",
+      unit: "/ 3 wins",
+      betterHigh: true
+    },
+    {
+      id: "snake",
+      icon: "🐍",
+      name: "Snake",
+      tag: "Arcade classic",
+      desc: "Steer the snake, collect dots and dodge the walls and your own tail.",
+      unit: "apples",
+      betterHigh: true
+    },
+    {
+      id: "sequence",
+      icon: "🎛️",
+      name: "Sequence Flash",
+      tag: "Pattern memory",
+      desc: "Watch the pads light up, then repeat the pattern. How far can you go?",
+      unit: "rounds",
+      betterHigh: true
     }
   ];
 
@@ -103,7 +130,10 @@
       reaction: "blue",
       emoji: "secondary",
       scramble: "pink",
-      wyr: "accent"
+      wyr: "accent",
+      tictactoe: "blue",
+      snake: "secondary",
+      sequence: "accent"
     };
     return tints[game.id] || "primary";
   }
@@ -164,7 +194,7 @@
     hub.storage.set(KEY, saved);
     renderGrid();
 
-    if (isBest) hub.showToast("New personal best! 🎉", "success");
+    if (isBest) hub.showToast("New personal best!", "success");
   }
 
   function finish(id, value, innerHTML) {
@@ -207,6 +237,9 @@
     else if (id === "emoji") active = startEmoji();
     else if (id === "scramble") active = startScramble();
     else if (id === "wyr") active = startWyr();
+    else if (id === "tictactoe") active = startTicTacToe();
+    else if (id === "snake") active = startSnake();
+    else if (id === "sequence") active = startSequence();
   }
 
   function closeGame() {
@@ -416,7 +449,10 @@
 
   /* ---------- Game 2: Memory Match ---------- */
   function startMemory() {
-    var emojis = ["🍎", "⭐", "🎈", "🐻", "🌈", "🍀"];
+    var pool = ["🍎", "⭐", "🎈", "🐻", "🌈", "🍀", "🚀", "🎧", "🧊", "🪐"];
+    var pairCount = currentLevel() === 9 ? 10 : currentLevel() === 8 ? 8 : 6;
+    var emojis = pool.slice(0, pairCount);
+    var columns = pairCount === 10 ? 5 : 4;
     var deck = shuffle(
       emojis.concat(emojis).map(function (emoji) {
         return { emoji: emoji, matched: false };
@@ -452,12 +488,16 @@
 
       bodyEl.innerHTML =
         '<div class="game-round">' +
-        '<div class="game-round__top"><strong>Find all six pairs</strong><span>' +
+        '<div class="game-round__top"><strong>Find all ' +
+        pairCount +
+        " pairs</strong><span>" +
         moves +
         " moves · " +
         seconds +
         "s</span></div>" +
-        '<div class="memory-grid">' +
+        '<div class="memory-grid" style="grid-template-columns: repeat(' +
+        columns +
+        ', minmax(0, 1fr));">' +
         cardsHTML +
         "</div>" +
         '<p class="game-tip">Tip: remember where each emoji is hiding.</p>' +
@@ -1207,6 +1247,449 @@
     render();
     return {
       cleanup: function () {
+        bodyEl.onclick = null;
+      }
+    };
+  }
+
+  /* ---------- Game 8: Tic Tac Toe ---------- */
+  function startTicTacToe() {
+    var LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    var TOTAL = 3;
+    var mode = "bot";
+    var board = ["", "", "", "", "", "", "", "", ""];
+    var round = 1;
+    var wins = 0;
+    var draws = 0;
+    var turn = "X";
+    var over = false;
+    var botTimer = null;
+
+    function result(cells) {
+      for (var i = 0; i < LINES.length; i += 1) {
+        var line = LINES[i];
+        if (cells[line[0]] && cells[line[0]] === cells[line[1]] && cells[line[0]] === cells[line[2]]) {
+          return { winner: cells[line[0]], line: line };
+        }
+      }
+      return cells.indexOf("") === -1 ? { winner: null, line: [] } : null;
+    }
+
+    function emptyCells() {
+      return board.reduce(function (list, value, index) {
+        if (!value) list.push(index);
+        return list;
+      }, []);
+    }
+
+    function boardScore(cells) {
+      var found = result(cells);
+      if (!found) return null;
+      if (found.winner === "O") return 10;
+      if (found.winner === "X") return -10;
+      return 0;
+    }
+
+    function minimax(cells, maximizing) {
+      var immediate = boardScore(cells);
+      if (immediate !== null) return immediate;
+      var best = maximizing ? -Infinity : Infinity;
+      for (var i = 0; i < 9; i += 1) {
+        if (cells[i]) continue;
+        cells[i] = maximizing ? "O" : "X";
+        var score = minimax(cells, !maximizing);
+        cells[i] = "";
+        best = maximizing ? Math.max(best, score) : Math.min(best, score);
+      }
+      return best;
+    }
+
+    function bestMove() {
+      var cells = emptyCells();
+      if (!cells.length) return null;
+      // A little randomness keeps the bot beatable and the game fun.
+      if (Math.random() < 0.3) return cells[randomInt(0, cells.length - 1)];
+      var choice = cells[0];
+      var best = -Infinity;
+      cells.forEach(function (index) {
+        board[index] = "O";
+        var score = minimax(board, false);
+        board[index] = "";
+        if (score > best) {
+          best = score;
+          choice = index;
+        }
+      });
+      return choice;
+    }
+
+    function render(message) {
+      var status = message ||
+        (mode === "bot" ? "You are X. The bot is O." : "Player 1 is X. Player 2 is O.");
+      var cellsHTML = board.map(function (value, index) {
+        return (
+          '<button type="button" class="ttt-cell' +
+          (value ? " is-" + value.toLowerCase() : "") +
+          '" data-cell="' + index + '" aria-label="Square ' + (index + 1) +
+          (value ? ", " + value : ", empty") + '">' + value + "</button>"
+        );
+      }).join("");
+      bodyEl.innerHTML =
+        '<div class="ttt-game">' +
+        '<div class="ttt-toolbar"><strong>Round ' + round + " / " + TOTAL + "</strong>" +
+        '<div class="ttt-modes"><button type="button" data-mode="bot" class="' +
+        (mode === "bot" ? "is-active" : "") + '">Vs bot</button>' +
+        '<button type="button" data-mode="duo" class="' +
+        (mode === "duo" ? "is-active" : "") + '">Two players</button></div></div>' +
+        '<div class="ttt-score"><span><strong>' + wins + "</strong> wins</span>" +
+        "<span><strong>" + draws + "</strong> draws</span>" +
+        "<span><strong>" + Math.max(0, round - 1 - wins - draws) + "</strong> losses</span></div>" +
+        '<div class="ttt-board">' + cellsHTML + "</div>" +
+        '<p class="ttt-status">' + esc(status) + "</p>" +
+        (over
+          ? '<button class="btn btn--primary" type="button" data-next-round>' +
+            (round >= TOTAL ? "See my result →" : "Next round →") + "</button>"
+          : "") +
+        "</div>";
+    }
+
+    function endRound(winner) {
+      over = true;
+      if (winner === "X") wins += 1;
+      else if (!winner) draws += 1;
+      var message = winner === "X"
+        ? (mode === "bot" ? "You won this round!" : "Player 1 won this round!")
+        : winner === "O"
+          ? (mode === "bot" ? "The bot won this round." : "Player 2 won this round.")
+          : "A draw. Nobody wins this one.";
+      render(message);
+    }
+
+    function play(index) {
+      if (over || board[index] || (mode === "bot" && turn === "O")) return;
+      board[index] = turn;
+      var found = result(board);
+      if (found) {
+        endRound(found.winner);
+        return;
+      }
+      turn = turn === "X" ? "O" : "X";
+      render();
+      if (mode === "bot" && turn === "O") {
+        botTimer = window.setTimeout(function () {
+          var move = bestMove();
+          if (move === null) return;
+          board[move] = "O";
+          var after = result(board);
+          if (after) endRound(after.winner);
+          else {
+            turn = "X";
+            render("The bot played. Your turn.");
+          }
+        }, 420);
+      }
+    }
+
+    function nextRound() {
+      if (round >= TOTAL) {
+        var label = mode === "bot" ? "wins against the bot" : "wins as Player 1";
+        finish(
+          "tictactoe",
+          wins,
+          '<div class="game-result"><span class="game-result__icon" aria-hidden="true">⭕</span>' +
+            "<h3>" + wins + " / " + TOTAL + " " + label + "</h3>" +
+            "<p>" + draws + " draw" + (draws === 1 ? "" : "s") +
+            " and " + Math.max(0, TOTAL - wins - draws) + " losses.</p>" +
+            "<small>Three in a row never gets old.</small></div>"
+        );
+        return;
+      }
+      round += 1;
+      board = ["", "", "", "", "", "", "", "", ""];
+      turn = "X";
+      over = false;
+      render("New round. You start.");
+    }
+
+    function reset() {
+      window.clearTimeout(botTimer);
+      round = 1;
+      wins = 0;
+      draws = 0;
+      board = ["", "", "", "", "", "", "", "", ""];
+      turn = "X";
+      over = false;
+      render();
+    }
+
+    bodyEl.onclick = function (event) {
+      var cell = event.target.closest("[data-cell]");
+      if (cell) {
+        play(Number(cell.dataset.cell));
+        return;
+      }
+      var modeButton = event.target.closest("[data-mode]");
+      if (modeButton) {
+        mode = modeButton.dataset.mode;
+        reset();
+        return;
+      }
+      if (event.target.closest("[data-next-round]")) nextRound();
+    };
+
+    render();
+    return {
+      cleanup: function () {
+        window.clearTimeout(botTimer);
+        bodyEl.onclick = null;
+      }
+    };
+  }
+
+  /* ---------- Game 9: Snake ---------- */
+  function startSnake() {
+    var SIZE = 14;
+    var interval = 165;
+    var snake;
+    var direction;
+    var nextDirection;
+    var food;
+    var score;
+    var started = false;
+    var playing = false;
+    var ticker = null;
+
+    function placeFood() {
+      var spot;
+      do {
+        spot = { x: randomInt(0, SIZE - 1), y: randomInt(0, SIZE - 1) };
+      } while (snake.some(function (part) { return part.x === spot.x && part.y === spot.y; }) &&
+        snake.length < SIZE * SIZE);
+      food = spot;
+    }
+
+    function reset() {
+      snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
+      direction = { x: 1, y: 0 };
+      nextDirection = direction;
+      score = 0;
+      started = false;
+      playing = false;
+      window.clearInterval(ticker);
+      placeFood();
+      render();
+    }
+
+    function render() {
+      var cells = "";
+      for (var y = 0; y < SIZE; y += 1) {
+        for (var x = 0; x < SIZE; x += 1) {
+          var partIndex = snake.findIndex(function (part) { return part.x === x && part.y === y; });
+          var classes = "snake-cell";
+          if (food.x === x && food.y === y) classes += " is-food";
+          if (partIndex === 0) classes += " is-head";
+          else if (partIndex > 0) classes += " is-body";
+          cells += '<span class="' + classes + '"></span>';
+        }
+      }
+      bodyEl.innerHTML =
+        '<div class="snake-game">' +
+        '<div class="game-round__top"><strong>Apples: ' + score + "</strong>" +
+        "<span>Use arrow keys or the buttons below</span></div>" +
+        '<div class="snake-board">' + cells + "</div>" +
+        '<div class="snake-pad">' +
+        '<button type="button" class="snake-up" data-dir="up" aria-label="Up">↑</button>' +
+        '<button type="button" class="snake-left" data-dir="left" aria-label="Left">←</button>' +
+        '<button type="button" class="snake-down" data-dir="down" aria-label="Down">↓</button>' +
+        '<button type="button" class="snake-right" data-dir="right" aria-label="Right">→</button>' +
+        "</div>" +
+        (started ? "" : '<button class="btn btn--primary" type="button" data-snake-start>Start game</button>') +
+        "</div>";
+    }
+
+    function stop() {
+      playing = false;
+      window.clearInterval(ticker);
+      ticker = null;
+    }
+
+    function gameOver() {
+      stop();
+      finish(
+        "snake",
+        score,
+        '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🐍</span>' +
+          "<h3>You collected " + score + (score === 1 ? " apple" : " apples") + "</h3>" +
+          "<p>Keep your distance from the edges and your own tail.</p></div>"
+      );
+    }
+
+    function step() {
+      direction = nextDirection;
+      var head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+      var wall = head.x < 0 || head.y < 0 || head.x >= SIZE || head.y >= SIZE;
+      var self = snake.some(function (part) { return part.x === head.x && part.y === head.y; });
+      if (wall || self) {
+        gameOver();
+        return;
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score += 1;
+        placeFood();
+        if (score % 5 === 0 && interval > 90) {
+          interval -= 12;
+          window.clearInterval(ticker);
+          ticker = window.setInterval(step, interval);
+        }
+      } else {
+        snake.pop();
+      }
+      render();
+    }
+
+    function setDirection(name) {
+      var dirs = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      var next = dirs[name];
+      if (!next || !playing) return;
+      if (next.x === -direction.x && next.y === -direction.y) return;
+      nextDirection = next;
+    }
+
+    function onKey(event) {
+      var keys = {
+        ArrowUp: "up", w: "up", W: "up",
+        ArrowDown: "down", s: "down", S: "down",
+        ArrowLeft: "left", a: "left", A: "left",
+        ArrowRight: "right", d: "right", D: "right"
+      };
+      var name = keys[event.key];
+      if (!name) return;
+      event.preventDefault();
+      setDirection(name);
+    }
+
+    bodyEl.onclick = function (event) {
+      var dir = event.target.closest("[data-dir]");
+      if (dir) {
+        setDirection(dir.dataset.dir);
+        return;
+      }
+      if (event.target.closest("[data-snake-start]") && !started) {
+        started = true;
+        playing = true;
+        render();
+        ticker = window.setInterval(step, interval);
+      }
+    };
+
+    document.addEventListener("keydown", onKey);
+    reset();
+    return {
+      cleanup: function () {
+        document.removeEventListener("keydown", onKey);
+        stop();
+        bodyEl.onclick = null;
+      }
+    };
+  }
+
+  /* ---------- Game 10: Sequence Flash ---------- */
+  function startSequence() {
+    var sequence = [];
+    var inputIndex = 0;
+    var round = 0;
+    var score = 0;
+    var showing = false;
+    var timers = [];
+
+    function later(fn, delay) {
+      var id = window.setTimeout(fn, delay);
+      timers.push(id);
+      return id;
+    }
+
+    function render(message) {
+      var pads = ["A", "B", "C", "D"].map(function (label, index) {
+        return '<button type="button" class="sequence-pad sequence-pad--' + index +
+          '" data-pad="' + index + '" aria-label="Pad ' + label + '">' + label + "</button>";
+      }).join("");
+      bodyEl.innerHTML =
+        '<div class="sequence-game">' +
+        '<div class="game-round__top"><strong>Round ' + round + "</strong>" +
+        "<span>Longest pattern: " + score + "</span></div>" +
+        '<p class="sequence-instructions">' +
+        esc(message || "Watch the pads, then repeat the pattern in the same order.") + "</p>" +
+        '<div class="sequence-pads">' + pads + "</div>" +
+        '<p class="game-tip">Each round adds one more step. One slip ends the run.</p>' +
+        "</div>";
+    }
+
+    function flash(index) {
+      var pad = bodyEl.querySelector('[data-pad="' + index + '"]');
+      if (!pad) return;
+      pad.classList.add("is-lit");
+      later(function () { pad.classList.remove("is-lit"); }, 320);
+    }
+
+    function nextRound() {
+      round += 1;
+      sequence.push(randomInt(0, 3));
+      inputIndex = 0;
+      showing = true;
+      render("Watch closely…");
+      sequence.forEach(function (pad, index) {
+        later(function () { flash(pad); }, 500 + index * 620);
+      });
+      later(function () {
+        showing = false;
+        render("Your turn — repeat the pattern.");
+      }, 500 + sequence.length * 620);
+    }
+
+    function press(index) {
+      if (showing || !sequence.length) return;
+      flash(index);
+      if (index !== sequence[inputIndex]) {
+        showing = true;
+        finish(
+          "sequence",
+          score,
+          '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🎛️</span>' +
+            "<h3>You reached round " + round + "</h3>" +
+            "<p>Longest pattern repeated: " + score + ".</p>" +
+            "<small>Play it again and try to beat your best.</small></div>"
+        );
+        return;
+      }
+      inputIndex += 1;
+      if (inputIndex === sequence.length) {
+        score = round;
+        showing = true;
+        render("Nice work! Adding another step…");
+        later(nextRound, 900);
+      }
+    }
+
+    bodyEl.onclick = function (event) {
+      var pad = event.target.closest("[data-pad]");
+      if (pad) press(Number(pad.dataset.pad));
+    };
+
+    render();
+    later(nextRound, 600);
+    return {
+      cleanup: function () {
+        timers.forEach(function (id) { window.clearTimeout(id); });
         bodyEl.onclick = null;
       }
     };

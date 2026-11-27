@@ -285,7 +285,7 @@
     };
     data.checkIns = Object.keys(data.entries).length;
     hub.storage.set("mood", data);
-    hub.showToast("Check-in saved. Thanks for noticing how you feel. 💙", "success");
+    hub.showToast("Check-in saved. Thanks for noticing how you feel.", "success");
     if (hub.badges) hub.badges.check();
     renderPanel();
     renderWeek();
@@ -306,7 +306,7 @@
     });
     hub.storage.set("gratitude", notes.slice(-30));
     input.value = "";
-    hub.showToast("Saved to your gratitude jar ✨", "success");
+    hub.showToast("Saved to your gratitude jar", "success");
     if (hub.badges) hub.badges.check();
     renderJar();
   });

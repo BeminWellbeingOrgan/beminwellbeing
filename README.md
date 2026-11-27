@@ -11,19 +11,20 @@ Built as a simple static site: **HTML + CSS + JavaScript only**. No installs, no
 ```
 Wellbeing CAT/
 ├── index.html          # Homepage, daily quests, feature cards, privacy, CTA
-├── strengths.html      # Feature 1: 18-question strengths survey
-├── hobbies.html        # Feature 2: 10-question hobbies survey (interest-weighted)
+├── strengths.html      # Feature 1: 10-question strengths survey
+├── hobbies.html        # Feature 2: 8-question hobbies survey (interest-weighted)
 ├── good.html           # Feature 3: 15 kind challenges + "Picked for you"
-├── games.html          # Feature 4: four games + Year 7/8/9 difficulty bar
+├── games.html          # Feature 4: ten games + Year 7/8/9 difficulty bar
 ├── progress.html       # Feature 5: dashboard, profile editor, badges, streak
 ├── bingo.html          # Kindness Bingo (5 × 5 real-world missions)
 ├── mood.html           # Mood check-in + gratitude jar
 ├── avatar.html         # CSS-drawn character creator + badge shelf
 ├── leaderboard.html    # Private-by-default scoreboard
 ├── css/
-│   ├── styles.css      # Design system: colours, buttons, cards, layout, animations
+│   ├── styles.css      # Core tokens: dark palette, typography, layout, components
+│   ├── pro.css         # Final skin loaded on every page: dark theme, icons, polish
 │   ├── surveys.css     # Survey screens, options and result cards
-│   ├── games.css       # Game cards, quiz options, memory grid, reaction pad
+│   ├── games.css       # Game cards, quiz, memory, Tic Tac Toe, Snake, Sequence
 │   ├── pages.css       # Challenges and progress dashboard
 │   ├── extras.css      # Onboarding, daily tasks, badges, profile card, level bar
 │   ├── bingo.css       # Bingo card and mission squares
@@ -71,10 +72,11 @@ Then visit <http://localhost:8000>.
 | --- | --- |
 | One-time entry | First visit asks for name, age, year level (7/8/9) and interests. Saved locally and remembered on every page. Edit any time from **My Progress**. |
 | Difficulty | IQ Challenge has ten real questions per year level. Quick Maths generates easier sums for Year 7, two-step/division for Year 8 and algebra, indices, percentages and gradients for Year 9. Change difficulty from the bar on the games page. |
-| Surveys | 18 strengths questions and 10 hobbies questions with real scoring and friendly results. Hobby results give a small boost to hobbies linked to the interests entered at setup. |
+| Surveys | 10 strengths questions and 8 hobbies questions with real scoring and friendly results. Hobby results give a small boost to hobbies linked to the interests entered at setup. |
 | Challenges | 15 real kind challenges with filters, done/undo, strength tips and three interest-based picks. |
 | Daily quests | Three fresh prompts each day on the homepage, chosen from saved interests and worded for the chosen year level. |
-| Badges | 14 achievements unlock quietly after surveys, games, challenges, daily quests and streaks. Shown on **My Progress**. |
+| Journey | A 12-step path across the whole hub. One survey now moves you about 8% instead of 25%. |
+| Badges | 34 achievements unlock quietly after surveys, games, challenges, daily quests, streaks and bingo. Shown on **My Progress**. |
 | Streak | Visit streak counts consecutive days and is shown on the homepage and dashboard. |
 | Privacy | Everything lives in this browser under `wellbeingHub:` keys. **Clear my data** removes all of it, including the profile, and asks the setup questions again. |
 
@@ -85,15 +87,15 @@ Then visit <http://localhost:8000>.
 | Step | What was built |
 | --- | --- |
 | ✅ 1 | Homepage, navigation, design system, working placeholder pages |
-| ✅ 2 | Discover Your Strengths survey + results (18 real questions) |
-| ✅ 3 | Discover Your Hobbies survey + recommendations (10 real questions) |
+| ✅ 2 | Discover Your Strengths survey + results (10 real questions) |
+| ✅ 3 | Discover Your Hobbies survey + recommendations (8 real questions) |
 | ✅ 4 | What Good Can You Do? challenges (15 real challenges with filters) |
-| ✅ 5 | Four playable brain games with saved best scores and real IQ questions |
+| ✅ 5 | Ten playable games with saved best scores and real IQ questions |
 | ✅ 6 | Personal Progress dashboard + clear data |
 | ✅ 7 | Polish wording, responsive layout and DOM-level audit (`test-site.js`, 143 checks) |
 | ✅ 8 | One-time profile, Year 7/8/9 difficulty, daily quests, badges, interest picks, streak counter |
 
-> All nine feature pages are **live**. Surveys ask real questions, games are playable and every result is saved locally for the Progress page.
+> All ten pages are **live**. Surveys ask real questions, games are playable and every result is saved locally for the Progress page.
 
 ---
 
@@ -101,12 +103,12 @@ Then visit <http://localhost:8000>.
 
 | Activity | What it does |
 | --- | --- |
-| Seven games | The original four plus **Emoji Guess**, **Word Scramble** and **Would You Rather?** — short, replayable and saved like the others. |
+| Ten games | The original four plus **Emoji Guess**, **Word Scramble**, **Would You Rather?**, **Tic Tac Toe** (vs bot or two players), **Snake** and **Sequence Flash** — short, replayable and saved like the others. Memory Match scales from 6 to 10 pairs by year group. |
 | Kindness Bingo | A fresh 5 × 5 card of 24 real-world kind missions plus a free centre. Detect rows, columns and diagonals; stamps and total kind acts are saved. |
 | Mood &amp; Gratitude | Five daily mood choices with gentle ideas, a 7-day check-in strip and a private gratitude jar. Includes a clear "not a mental health service" note. |
 | My Character | A CSS-drawn character with skin, hair, eyes, outfit, accessory and background choices. Earned badges appear on the character's shelf. |
 | Leaderboard | **Private demo mode by default.** Publish an alias + one score. Can be switched to a shared class board by configuring `js/leaderboard-config.js`. |
-| More badges | Nine new achievements for the new games, bingo lines, gratitude, check-ins, character and published scores. |
+| More badges | More achievements for the new games, bingo lines, gratitude, check-ins, character and published scores. The journey now has 12 steps. |
 
 Everything remains static, account-free and local-first. See **DEPLOYMENT.md** before putting it on the school website.
 
@@ -114,14 +116,14 @@ Everything remains static, account-free and local-first. See **DEPLOYMENT.md** b
 
 ## Design system quick reference
 
-Defined at the top of `css/styles.css` in `:root`:
+Defined at the top of `css/styles.css` in `:root`, with final overrides in `css/pro.css`:
 
-- **Primary purple** `#6c5ce7` — main actions and highlights
-- **Secondary teal** `#00b894` — success, growth, positive feedback
-- **Accent orange** `#ffb142`, **pink** `#fd79a8`, **blue** `#0984e3` — variety
-- **Rounded corners** via `--radius`, `--radius-lg`, `--radius-pill`
-- **Soft shadows** via `--shadow-sm`, `--shadow`, `--shadow-lg`
-- **Font** Nunito with friendly system fallbacks
+- **Near-black background** `#090c11` with surfaces at `#11161f` / `#0d121a`
+- **Electric lime** `#b8f24d` — main actions, highlights and focused states
+- **Secondary teal** `#4ad9c4`, **accent orange** `#ffb166`, **pink** `#f472b6`, **blue** `#6aa8ff`
+- **Sharp corners** via `--radius-sm` (5px), `--radius` (8px), `--radius-lg` (12px)
+- **Depth** via subtle border + dark shadows; decorative emoji are replaced by numbered chips and line icons
+- **Fonts** Space Grotesk for headings, Inter for body copy, IBM Plex Mono for labels
 
 Reusable classes you can use on any new page:
 

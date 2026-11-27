@@ -212,7 +212,7 @@
     if (fresh.length) {
       card.lines = card.lines.concat(fresh);
       value.lines += fresh.length;
-      hub.showToast("BINGO! " + fresh.length + " line done 🎉", "success");
+      hub.showToast("Bingo! " + fresh.length + " line done", "success");
     }
 
     hub.storage.set(KEY, card);

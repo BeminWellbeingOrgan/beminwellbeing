@@ -22,6 +22,10 @@
     { id: "scramble", label: "Word Scramble", icon: "🔀", unit: "/ 8", betterHigh: true },
     { id: "memory", label: "Memory Match", icon: "🃏", unit: "moves", betterHigh: false },
     { id: "reaction", label: "Reaction Rush", icon: "💥", unit: "ms", betterHigh: false },
+    { id: "wyr", label: "Would You Rather?", icon: "🤔", unit: "rounds", betterHigh: true },
+    { id: "tictactoe", label: "Tic Tac Toe", icon: "⭕", unit: "/ 3 wins", betterHigh: true },
+    { id: "snake", label: "Snake", icon: "🐍", unit: "apples", betterHigh: true },
+    { id: "sequence", label: "Sequence Flash", icon: "🎛️", unit: "rounds", betterHigh: true },
     { id: "bingo", label: "Kindness Bingo", icon: "💛", unit: "lines", betterHigh: true },
     { id: "mood", label: "Mood check-ins", icon: "🌈", unit: "days", betterHigh: true },
     { id: "gratitude", label: "Gratitude notes", icon: "✨", unit: "notes", betterHigh: true }
@@ -77,6 +81,10 @@
       scramble: best("scramble"),
       memory: best("memory"),
       reaction: best("reaction"),
+      wyr: best("wyr"),
+      tictactoe: best("tictactoe"),
+      snake: best("snake"),
+      sequence: best("sequence"),
       bingo: bingo.lines || 0,
       mood: mood.entries ? Object.keys(mood.entries).length : 0,
       gratitude: Array.isArray(gratitude) ? gratitude.length : 0

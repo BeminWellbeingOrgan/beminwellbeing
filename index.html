@@ -12,11 +12,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/extras.css" />
+    <link rel="stylesheet" href="css/pro.css" />
   </head>
 
   <body data-page="home">
@@ -48,9 +49,9 @@
               </a>
             </div>
             <div class="hero__meta">
-              <span class="hero__meta-item">🔒 Private — no sign-up</span>
-              <span class="hero__meta-item">🎯 Year 7–9 difficulty</span>
-              <span class="hero__meta-item">🏅 Badges &amp; daily quests</span>
+              <span class="hero__meta-item">Private — no sign-up</span>
+              <span class="hero__meta-item">Year 7–9 difficulty</span>
+              <span class="hero__meta-item">Badges &amp; daily quests</span>
             </div>
           </div>
 
@@ -59,7 +60,11 @@
             <div class="blob blob--two"></div>
 
             <div class="float-card float-card--strength">
-              <span class="float-card__icon">🌱</span>
+              <span class="float-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" />
+                </svg>
+              </span>
               <span>
                 <strong>Growth</strong>
                 <small>You keep getting better</small>
@@ -67,7 +72,11 @@
             </div>
 
             <div class="float-card float-card--kindness">
-              <span class="float-card__icon">💛</span>
+              <span class="float-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />
+                </svg>
+              </span>
               <span>
                 <strong>Kindness</strong>
                 <small>You care about others</small>
@@ -75,7 +84,11 @@
             </div>
 
             <div class="float-card float-card--curiosity">
-              <span class="float-card__icon">🔍</span>
+              <span class="float-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" />
+                </svg>
+              </span>
               <span>
                 <strong>Curiosity</strong>
                 <small>You love to explore</small>
@@ -83,7 +96,7 @@
             </div>
 
             <div class="hero__badge">
-              <span>★</span>
+              <span class="hero__badge-mark">WB</span>
               <span>100% you</span>
             </div>
           </div>
@@ -95,28 +108,36 @@
       <section class="strip" aria-label="Why students like the hub">
         <div class="container strip__grid">
           <div class="strip__item">
-            <span class="strip__icon" aria-hidden="true">🎯</span>
+            <span class="strip__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></svg>
+            </span>
             <span>
               <strong>9 interactive zones</strong>
               <small>Surveys, games, quests &amp; badges</small>
             </span>
           </div>
           <div class="strip__item">
-            <span class="strip__icon" aria-hidden="true">🔐</span>
+            <span class="strip__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+            </span>
             <span>
               <strong>Private by default</strong>
               <small>Results stay on this device</small>
             </span>
           </div>
           <div class="strip__item">
-            <span class="strip__icon" aria-hidden="true">😊</span>
+            <span class="strip__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>
+            </span>
             <span>
               <strong>No right or wrong</strong>
               <small>Everyone's mix is different</small>
             </span>
           </div>
           <div class="strip__item">
-            <span class="strip__icon" aria-hidden="true">📱</span>
+            <span class="strip__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2" /><path d="M11 18.5h2" /></svg>
+            </span>
             <span>
               <strong>Works anywhere</strong>
               <small>Computer, tablet or phone</small>
@@ -201,8 +222,8 @@
               <div class="feature-card__icon" aria-hidden="true">🧠</div>
               <h3>Brain Games</h3>
               <p>
-                Play the IQ Challenge with real brain teasers, plus memory,
-                maths and reaction games. Just for fun — not an official IQ test.
+                Ten games: brain teasers, memory, maths, reaction, tic tac toe,
+                snake and more. Just for fun — not an official IQ test.
               </p>
               <a class="feature-card__link" href="games.html">
                 Play now <span aria-hidden="true">→</span>
@@ -368,15 +389,15 @@
           </header>
 
           <div class="chip-cloud" data-reveal>
-            <span class="chip" style="--chip-bg: var(--primary-soft); --chip-color: var(--primary)">🌟 Confidence</span>
-            <span class="chip" style="--chip-bg: var(--secondary-soft); --chip-color: var(--secondary-dark)">💛 Kindness</span>
-            <span class="chip" style="--chip-bg: var(--pink-soft); --chip-color: var(--pink)">🔍 Curiosity</span>
-            <span class="chip" style="--chip-bg: var(--accent-soft); --chip-color: #7a5a26">🎨 Creativity</span>
-            <span class="chip" style="--chip-bg: var(--blue-soft); --chip-color: var(--blue)">🧩 Problem-solving</span>
-            <span class="chip" style="--chip-bg: var(--primary-soft); --chip-color: var(--primary)">🤝 Teamwork</span>
-            <span class="chip" style="--chip-bg: var(--secondary-soft); --chip-color: var(--secondary-dark)">🌱 Perseverance</span>
-            <span class="chip" style="--chip-bg: var(--pink-soft); --chip-color: var(--pink)">👂 Listening</span>
-            <span class="chip" style="--chip-bg: var(--accent-soft); --chip-color: #7a5a26">⚡ Leadership</span>
+            <span class="chip">Confidence</span>
+            <span class="chip">Kindness</span>
+            <span class="chip">Curiosity</span>
+            <span class="chip">Creativity</span>
+            <span class="chip">Problem-solving</span>
+            <span class="chip">Teamwork</span>
+            <span class="chip">Perseverance</span>
+            <span class="chip">Listening</span>
+            <span class="chip">Leadership</span>
           </div>
 
           <p class="preview-note" data-reveal>

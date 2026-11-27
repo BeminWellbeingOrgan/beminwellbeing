@@ -21,8 +21,26 @@
     reaction: { name: "Reaction Rush", unit: "ms average" },
     emoji: { name: "Emoji Guess", unit: "/ 8 right" },
     scramble: { name: "Word Scramble", unit: "/ 8 right" },
-    wyr: { name: "Would You Rather?", unit: "rounds played" }
+    wyr: { name: "Would You Rather?", unit: "rounds played" },
+    tictactoe: { name: "Tic Tac Toe", unit: "/ 3 wins" },
+    snake: { name: "Snake", unit: "apples" },
+    sequence: { name: "Sequence Flash", unit: "rounds" }
   };
+
+  var JOURNEY = [
+    { label: "Set up your profile", href: "index.html", test: function (d) { return !!d.profile; } },
+    { label: "Discover your strengths", href: "strengths.html", test: function (d) { return !!(d.strengths && d.strengths.top && d.strengths.top.length); } },
+    { label: "Discover your hobbies", href: "hobbies.html", test: function (d) { return !!(d.hobbies && d.hobbies.top && d.hobbies.top.length); } },
+    { label: "Try a kind challenge", href: "good.html", test: function (d) { return doneCount(d) > 0; } },
+    { label: "Play a brain game", href: "games.html", test: function (d) { return playsCount(d) > 0; } },
+    { label: "Play five brain games", href: "games.html", test: function (d) { return playsCount(d) >= 5; } },
+    { label: "Finish today's quests", href: "index.html#daily-section", test: function (d) { return !!(d.daily && d.daily.tasks && d.daily.tasks.length && d.daily.tasks.every(function (t) { return t.done; })); } },
+    { label: "Check in with your mood", href: "mood.html", test: function (d) { return !!(d.mood && d.mood.entries && Object.keys(d.mood.entries).length); } },
+    { label: "Save a gratitude note", href: "mood.html", test: function (d) { return d.gratitude.length > 0; } },
+    { label: "Complete a bingo line", href: "bingo.html", test: function (d) { return !!(d.bingo && d.bingo.lines >= 1); } },
+    { label: "Create your character", href: "avatar.html", test: function (d) { return !!d.avatar; } },
+    { label: "Publish a leaderboard score", href: "leaderboard.html", test: function (d) { return d.published.length > 0; } }
+  ];
 
   function read() {
     return {
@@ -33,7 +51,12 @@
       profile: hub.profile ? hub.profile.get() : null,
       badges: hub.badges ? hub.badges.get() : [],
       streak: hub.streak ? hub.streak.get() : { current: 0, best: 0 },
-      daily: hub.daily ? hub.daily.today() : null
+      daily: hub.daily ? hub.daily.today() : null,
+      mood: hub.storage.get("mood", null),
+      gratitude: hub.storage.get("gratitude", []),
+      bingo: hub.storage.get("bingoStats", null),
+      avatar: hub.storage.get("avatar", null),
+      published: hub.storage.get("leaderboardMine", [])
     };
   }
 
@@ -212,20 +235,18 @@
 
   function render() {
     var data = read();
-    var stepsDone = [
-      !!(data.strengths && data.strengths.top && data.strengths.top.length),
-      !!(data.hobbies && data.hobbies.top && data.hobbies.top.length),
-      doneCount(data) > 0,
-      playsCount(data) > 0
-    ];
+    var stepsDone = JOURNEY.map(function (step) { return !!step.test(data); });
+    var totalSteps = JOURNEY.length;
     var totalDone = stepsDone.filter(Boolean).length;
-    var percent = Math.round((totalDone / 4) * 100);
+    var percent = Math.round((totalDone / totalSteps) * 100);
 
     var overview =
       '<div class="progress-overview">' +
       '<div class="stat-card"><strong>' +
-      stepsDone.filter(Boolean).length +
-      ' / 4</strong><span>Zones explored</span></div>' +
+      totalDone +
+      " / " +
+      totalSteps +
+      "</strong><span>Journey steps</span></div>" +
       '<div class="stat-card"><strong>' +
       doneCount(data) +
       "</strong><span>Kind challenges done</span></div>" +
@@ -235,7 +256,7 @@
       '<div class="stat-card"><strong>' +
       percent +
       "%</strong><span>Journey complete</span></div>" +
-      '<div class="stat-card"><strong>🔥 ' +
+      '<div class="stat-card"><strong>' +
       esc(data.streak.current) +
       "</strong><span>Day streak (best " +
       esc(data.streak.best) +
@@ -245,6 +266,9 @@
         ? data.daily.tasks.filter(function (task) { return task.done; }).length + " / 3"
         : "0 / 3") +
       "</strong><span>Today's quests</span></div>" +
+      '<div class="stat-card"><strong>' +
+      data.badges.length +
+      "</strong><span>Badges earned</span></div>" +
       "</div>" +
       '<div class="journey-meter"><div class="progress" role="progressbar" aria-label="Journey progress" aria-valuenow="' +
       percent +
@@ -252,15 +276,12 @@
       percent +
       '%"></div></div></div>';
 
-    var journeyLabels = [
-      { label: "Discover your strengths", href: "strengths.html" },
-      { label: "Discover your hobbies", href: "hobbies.html" },
-      { label: "Try a kind challenge", href: "good.html" },
-      { label: "Play a brain game", href: "games.html" }
-    ];
     var journey =
-      '<section class="journey-panel"><h2>Your journey so far</h2><ul class="journey-list">' +
-      journeyLabels
+      '<section class="journey-panel">' +
+      '<div class="journey-panel__head"><h2>Your journey so far</h2>' +
+      "<span>" + totalDone + " / " + totalSteps + " steps</span></div>" +
+      '<ul class="journey-list">' +
+      JOURNEY
         .map(function (item, index) {
           var done = stepsDone[index];
           return (

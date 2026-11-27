@@ -131,7 +131,7 @@ Tick through these in the browser:
 
 1. First visit asks for name, age, year level and interests.
 2. Strengths and hobbies surveys finish and show results.
-3. All seven games open, play and save a best score.
+3. All ten games open, play and save a best score.
 4. Bingo: stamp a square, get a line, refresh — stamp survives.
 5. Mood: save a check-in and a gratitude note, refresh — both survive.
 6. Avatar: change options, save, refresh — look survives and badge shelf updates.

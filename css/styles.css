@@ -4,40 +4,42 @@
    ============================================================ */
 
 :root {
-  /* Restrained palette: one deep slate accent, quiet support colours */
-  --primary: #2f3e53;
-  --primary-dark: #222d3d;
-  --primary-soft: #eef1f5;
+  /* Dark editorial palette with one electric accent */
+  --primary: #b8f24d;
+  --primary-dark: #a2e235;
+  --primary-soft: rgba(184, 242, 77, 0.09);
 
-  --secondary: #3f6f66;
-  --secondary-dark: #32594f;
-  --secondary-soft: #edf3f1;
+  --secondary: #4ad9c4;
+  --secondary-dark: #33bda9;
+  --secondary-soft: rgba(74, 217, 196, 0.1);
 
-  --accent: #9b7433;
-  --accent-soft: #f7f2e9;
-  --pink: #6d6175;
-  --pink-soft: #f3f0f4;
-  --blue: #4b6885;
-  --blue-soft: #eef2f6;
+  --accent: #ffb166;
+  --accent-soft: rgba(255, 177, 102, 0.1);
+  --pink: #f472b6;
+  --pink-soft: rgba(244, 114, 182, 0.1);
+  --blue: #6aa8ff;
+  --blue-soft: rgba(106, 168, 255, 0.1);
+  --danger: #ff6b7a;
 
   /* Surfaces & text */
-  --bg: #f7f8fa;
-  --surface: #ffffff;
-  --surface-2: #fafbfc;
-  --text: #1f2933;
-  --muted: #5d6875;
-  --border: #e2e6eb;
+  --bg: #090c11;
+  --surface: #11161f;
+  --surface-2: #0d121a;
+  --text: #eef3f8;
+  --muted: #98a5b5;
+  --border: #263140;
+  --grid-line: rgba(255, 255, 255, 0.035);
 
   /* Shape */
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
 
   /* Depth */
-  --shadow-sm: 0 2px 8px rgba(31, 41, 51, 0.05);
-  --shadow: 0 8px 24px rgba(31, 41, 51, 0.07);
-  --shadow-lg: 0 18px 44px rgba(31, 41, 51, 0.1);
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.55);
 
   /* Layout */
   --container: 1120px;
@@ -46,6 +48,8 @@
   /* Type */
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* ---------- Reset & base ---------- */

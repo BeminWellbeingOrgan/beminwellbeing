@@ -1,6 +1,6 @@
 /* ============================================================
    Wellbeing Hub — Hobbies survey content
-   Ten short questions that point towards activities a student
+   Eight short questions that point towards activities a student
    might enjoy, and the strength each one can practise.
    ============================================================ */
 
@@ -189,15 +189,6 @@
       ]
     },
     {
-      text: "You have to give a short talk in class. To prepare, you…",
-      options: [
-        option("Practise saying it out loud", "drama", "music"),
-        option("Write careful notes first", "journaling", "reading"),
-        option("Make a clear diagram or slides", "drawing", "coding"),
-        option("Pick a song to introduce yourself", "music", "drama")
-      ]
-    },
-    {
       text: "A plant at home looks a bit tired. You…",
       options: [
         option("Research what it needs and care for it", "nature", "reading"),
@@ -222,15 +213,6 @@
         option("Make them a card or drawing", "drawing", "drama"),
         option("Help with a job they dislike", "helping", "teamSport"),
         option("Send them a song or a story", "music", "reading")
-      ]
-    },
-    {
-      text: "You are stuck on a hard problem. What sounds most like you?",
-      options: [
-        option("Try lots of small experiments", "coding", "puzzles"),
-        option("Walk outside and think", "nature", "journaling"),
-        option("Talk it through with someone", "helping", "teamSport"),
-        option("Read about how someone else solved it", "reading", "journaling")
       ]
     },
     {
@@ -343,10 +325,10 @@
     icon: "🎨",
     pill: "What you enjoy",
     keys: Object.keys(HOBBIES),
-    facts: ["⏱️ About 3 minutes", "🎉 Just for fun", "🔒 Saved on this device"],
+    facts: ["About 2 minutes", "Just for fun", "Saved on this device"],
     introTitle: "Find an activity that fits you",
     introText:
-      "Answer 10 quick questions about the things you would actually choose. We will suggest a few hobbies and the strengths they grow.",
+      "Answer 8 quick questions about the things you would actually choose. We will suggest a few hobbies and the strengths they grow.",
     questions: QUESTIONS,
     adjustScores: adjustScores,
     makeResults: makeResults

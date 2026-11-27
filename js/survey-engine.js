@@ -99,7 +99,7 @@
         (hasSaved ? "Start again" : "Start the survey") +
         " <span aria-hidden=\"true\">→</span></button>" +
         "</div>" +
-        '<p class="survey__note">🔒 No sign-up. Your answers stay on this device.</p>' +
+        '<p class="survey__note">No sign-up. Your answers stay on this device.</p>' +
         "</div>";
     }
 

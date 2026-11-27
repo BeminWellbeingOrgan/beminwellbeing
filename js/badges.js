@@ -38,7 +38,19 @@
     { id: "gratitude-5", name: "Good-Moment Collector", icon: "✨", desc: "Saved 5 gratitude notes", test: function (c) { return c.gratitude >= 5; } },
     { id: "mood-3", name: "Checking In", icon: "🌈", desc: "Saved 3 mood check-ins", test: function (c) { return c.mood >= 3; } },
     { id: "character", name: "Character Created", icon: "🧑‍🎨", desc: "Saved your own character", test: function (c) { return !!c.avatar; } },
-    { id: "leaderboard", name: "On the Board", icon: "🏆", desc: "Published a score to the leaderboard", test: function (c) { return c.published >= 1; } }
+    { id: "leaderboard", name: "On the Board", icon: "🏆", desc: "Published a score to the leaderboard", test: function (c) { return c.published >= 1; } },
+    { id: "board-regular", name: "Board Regular", icon: "🏆", desc: "Published three scores", test: function (c) { return c.published >= 3; } },
+    { id: "card-shark", name: "Card Shark", icon: "🃏", desc: "Matched a memory deck in 16 moves or fewer", test: function (c) { return !!(c.games && c.games.memory && c.games.memory.best <= 16); } },
+    { id: "grid-master", name: "Grid Master", icon: "⭕", desc: "Won a round of Tic Tac Toe", test: function (c) { return !!(c.games && c.games.tictactoe && c.games.tictactoe.best >= 1); } },
+    { id: "snake-charmer", name: "Snake Charmer", icon: "🐍", desc: "Collected 10 apples in Snake", test: function (c) { return !!(c.games && c.games.snake && c.games.snake.best >= 10); } },
+    { id: "pattern-spotter", name: "Pattern Spotter", icon: "🎛️", desc: "Repeated a five-step sequence", test: function (c) { return !!(c.games && c.games.sequence && c.games.sequence.best >= 5); } },
+    { id: "game-regular", name: "Arcade Regular", icon: "🎮", desc: "Played five brain games", test: function (c) { return plays(c) >= 5; } },
+    { id: "game-master", name: "Game Master", icon: "🧠", desc: "Played ten brain games", test: function (c) { return plays(c) >= 10; } },
+    { id: "kindness-legend", name: "Kindness Legend", icon: "🌍", desc: "Completed 10 kind challenges", test: function (c) { return c.done >= 10; } },
+    { id: "streak-week", name: "Week Warrior", icon: "🔥", desc: "Visited on 7 days in a row", test: function (c) { return !!(c.streak && c.streak.current >= 7); } },
+    { id: "mood-tracker", name: "Mood Tracker", icon: "🌈", desc: "Saved 7 mood check-ins", test: function (c) { return c.mood >= 7; } },
+    { id: "gratitude-collector", name: "Good-Moment Hoarder", icon: "✨", desc: "Saved 10 gratitude notes", test: function (c) { return c.gratitude >= 10; } },
+    { id: "bingo-pro", name: "Bingo Pro", icon: "💛", desc: "Completed 10 bingo lines", test: function (c) { return !!(c.bingo && c.bingo.lines >= 10); } }
   ];
 
   function check() {
@@ -89,7 +101,7 @@
       hub.storage.set("badges", earned);
       document.dispatchEvent(new CustomEvent("wellbeinghub:badges"));
       fresh.slice(0, 2).forEach(function (badge) {
-        hub.showToast("Badge unlocked: " + badge.icon + " " + badge.name, "success");
+        hub.showToast("Badge unlocked: " + badge.name, "success");
       });
       if (fresh.length > 2) {
         hub.showToast("+" + (fresh.length - 2) + " more badges unlocked!", "success");

@@ -266,7 +266,7 @@
     });
     state.name = DEFAULTS.name;
     hub.storage.set(KEY, state);
-    hub.showToast("New look! Save it if you like it. 🎲", "info");
+    hub.showToast("New look! Save it if you like it.", "info");
     refresh();
   });
 
@@ -275,7 +275,7 @@
     hub.storage.set(KEY, state);
     if (hub.badges) hub.badges.check();
     renderBadges();
-    hub.showToast("Character saved — looking good! ✨", "success");
+    hub.showToast("Character saved — looking good.", "success");
   });
 
   document.addEventListener("wellbeinghub:badges", renderBadges);

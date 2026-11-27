@@ -1,6 +1,6 @@
 /* ============================================================
    Wellbeing Hub — Strengths survey content
-   Eighteen everyday questions. Each answer gives points to a
+   Ten everyday questions. Each answer gives points to a
    main strength and a little to a second one.
    ============================================================ */
 
@@ -185,51 +185,6 @@
       ]
     },
     {
-      text: "You have to speak in front of people you do not know well. You…",
-      options: [
-        { label: "Take a breath and just start", scores: { confidence: 3, leadership: 1 } },
-        { label: "Write notes so you feel prepared", scores: { perseverance: 3, problemSolving: 1 } },
-        { label: "Check how the room feels before you begin", scores: { listening: 3, kindness: 1 } },
-        { label: "Add a joke or a picture to break the ice", scores: { creativity: 3, teamwork: 1 } }
-      ]
-    },
-    {
-      text: "Someone new joins your class. You…",
-      options: [
-        { label: "Say hello and show them around", scores: { kindness: 3, leadership: 1 } },
-        { label: "Ask where they are from and what they like", scores: { curiosity: 3, listening: 1 } },
-        { label: "Invite them into a group activity", scores: { teamwork: 3, kindness: 1 } },
-        { label: "Remember one thing they told you", scores: { listening: 3, perseverance: 1 } }
-      ]
-    },
-    {
-      text: "You find a strange object and wonder what it does. You…",
-      options: [
-        { label: "Look closely and ask lots of questions", scores: { curiosity: 3, problemSolving: 1 } },
-        { label: "Try a few safe experiments", scores: { problemSolving: 3, confidence: 1 } },
-        { label: "Ask someone who might know", scores: { listening: 3, kindness: 1 } },
-        { label: "Imagine a wild story about it", scores: { creativity: 3, curiosity: 1 } }
-      ]
-    },
-    {
-      text: "Your best idea for a poster needs to be made real. You…",
-      options: [
-        { label: "Start making it straight away", scores: { creativity: 3, confidence: 1 } },
-        { label: "Ask the group what they think", scores: { teamwork: 3, listening: 1 } },
-        { label: "Plan the colours and layout carefully", scores: { problemSolving: 3, creativity: 1 } },
-        { label: "Keep improving it until it feels right", scores: { perseverance: 3, creativity: 1 } }
-      ]
-    },
-    {
-      text: "The Wi-Fi drops just as you need to finish your work. You…",
-      options: [
-        { label: "Find another way to get it done", scores: { problemSolving: 3, perseverance: 1 } },
-        { label: "Stay calm and keep trying", scores: { perseverance: 3, confidence: 1 } },
-        { label: "Ask a classmate to share their notes", scores: { teamwork: 3, kindness: 1 } },
-        { label: "Tell someone so they can fix it for everyone", scores: { leadership: 3, problemSolving: 1 } }
-      ]
-    },
-    {
       text: "Your team disagrees about what to do next. You…",
       options: [
         { label: "Hear everyone, then suggest a way forward", scores: { leadership: 3, listening: 1 } },
@@ -238,33 +193,6 @@
         { label: "Stay patient and keep the group together", scores: { perseverance: 3, leadership: 1 } }
       ]
     },
-    {
-      text: "You signed up for something hard and now feel like quitting. You…",
-      options: [
-        { label: "Remember why you started and keep going", scores: { perseverance: 3, confidence: 1 } },
-        { label: "Change the plan but stick with the goal", scores: { problemSolving: 3, creativity: 1 } },
-        { label: "Ask someone to keep you company", scores: { teamwork: 3, kindness: 1 } },
-        { label: "Talk about how you feel with a friend", scores: { listening: 3, kindness: 1 } }
-      ]
-    },
-    {
-      text: "Two friends are arguing and you are in the middle. You…",
-      options: [
-        { label: "Let each one speak without interrupting", scores: { listening: 3, kindness: 1 } },
-        { label: "Help them find a fair solution", scores: { problemSolving: 3, leadership: 1 } },
-        { label: "Suggest a break and a fresh start", scores: { teamwork: 3, perseverance: 1 } },
-        { label: "Say something kind to both of them", scores: { kindness: 3, confidence: 1 } }
-      ]
-    },
-    {
-      text: "A younger student asks you for help in the playground. You…",
-      options: [
-        { label: "Show them what to do, step by step", scores: { leadership: 3, kindness: 1 } },
-        { label: "Listen to what they are worried about", scores: { listening: 3, kindness: 1 } },
-        { label: "Think of the safest place to go", scores: { problemSolving: 3, perseverance: 1 } },
-        { label: "Invite others to help too", scores: { teamwork: 3, confidence: 1 } }
-      ]
-    }
   ];
 
   function makeResults(answers, totals) {
@@ -320,10 +248,10 @@
     icon: "🧭",
     pill: "About you",
     keys: Object.keys(STRENGTHS),
-    facts: ["⏱️ About 4 minutes", "🙂 No right answers", "🔒 Saved on this device"],
+    facts: ["About 2 minutes", "No right answers", "Saved on this device"],
     introTitle: "Let's find what makes you, you",
     introText:
-      "Answer 18 quick questions about everyday situations. Pick what feels most like you — there are no trick questions.",
+      "Answer 10 quick questions about everyday situations. Pick what feels most like you — there are no trick questions.",
     questions: QUESTIONS,
     makeResults: makeResults
   };

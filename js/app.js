@@ -24,10 +24,10 @@
       label: "More",
       href: "#",
       children: [
-        { key: "bingo", label: "Kindness Bingo", href: "bingo.html", icon: "💛" },
-        { key: "mood", label: "Mood & Gratitude", href: "mood.html", icon: "🌈" },
-        { key: "avatar", label: "My Character", href: "avatar.html", icon: "🧑‍🎨" },
-        { key: "leaderboard", label: "Leaderboard", href: "leaderboard.html", icon: "🏆" }
+        { key: "bingo", label: "Kindness Bingo", href: "bingo.html" },
+        { key: "mood", label: "Mood & Gratitude", href: "mood.html" },
+        { key: "avatar", label: "My Character", href: "avatar.html" },
+        { key: "leaderboard", label: "Leaderboard", href: "leaderboard.html" }
       ]
     },
     { key: "progress", label: "My Progress", href: "progress.html", cta: true }
@@ -50,9 +50,7 @@
                 child.href +
                 '" data-nav="' +
                 child.key +
-                '"><span aria-hidden="true">' +
-                child.icon +
-                "</span> " +
+                '">' +
                 child.label +
                 "</a></li>"
               );
@@ -88,7 +86,7 @@
     mount.innerHTML =
       '<nav class="nav container" aria-label="Main navigation">' +
       '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
-      '<span class="brand__mark" aria-hidden="true">✨</span>' +
+      '<span class="brand__mark" aria-hidden="true">WB</span>' +
       '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
       "</a>" +
       '<button class="nav__toggle" id="navToggle" type="button" ' +
@@ -109,7 +107,7 @@
       '<div class="container footer__grid">' +
       "<div>" +
       '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
-      '<span class="brand__mark" aria-hidden="true">✨</span>' +
+      '<span class="brand__mark" aria-hidden="true">WB</span>' +
       '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
       "</a>" +
       "<p>A friendly space for Year 7–9 students to discover strengths, try new hobbies and do a little more good each day.</p>" +
@@ -134,7 +132,7 @@
       "</div>" +
       '<div class="container footer__bottom">' +
       "<p>© <span id=\"year\"></span> Wellbeing Hub · Year 7–9 Passion Project</p>" +
-      "<p>Made with care 💙</p>" +
+      "<p>Built for curious minds.</p>" +
       "</div>";
   }
 
