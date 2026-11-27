@@ -38,7 +38,7 @@ Wellbeing CAT/
 │   ├── daily.js        # Three fresh tasks each day, based on interests
 │   ├── survey-engine.js# Shared survey UI, scoring, saving and results
 │   ├── strengths-data.js / hobbies-data.js  # Real questions + result copy
-│   ├── iq-data.js      # Ten IQ questions per year level (7, 8, 9)
+│   ├── iq-data.js      # Adaptive IQ-style bank, 10 difficulty levels
 │   ├── mini-data.js    # Emoji Guess, Word Scramble and Would You Rather content
 │   ├── strengths.js / hobbies.js            # Tiny page starters
 │   ├── bingo.js / mood.js / avatar.js       # New activity behaviour
@@ -71,7 +71,7 @@ Then visit <http://localhost:8000>.
 | Feature | What happens |
 | --- | --- |
 | One-time entry | First visit asks for name, age, year level (7/8/9) and interests. Saved locally and remembered on every page. Edit any time from **My Progress**. |
-| Difficulty | IQ Challenge has ten real questions per year level. Quick Maths generates easier sums for Year 7, two-step/division for Year 8 and algebra, indices, percentages and gradients for Year 9. Change difficulty from the bar on the games page. |
+| Difficulty | IQ Challenge adapts from level 1 to 10 based on your answers, up to 50 questions, then gives a rough game-style IQ estimate. Quick Maths generates easier sums for Year 7, two-step/division for Year 8 and algebra, indices, percentages and gradients for Year 9. Change the starting year from the bar on the games page. |
 | Surveys | 10 strengths questions and 8 hobbies questions with real scoring and friendly results. Hobby results give a small boost to hobbies linked to the interests entered at setup. |
 | Challenges | 15 real kind challenges with filters, done/undo, strength tips and three interest-based picks. |
 | Daily quests | Three fresh prompts each day on the homepage, chosen from saved interests and worded for the chosen year level. |
@@ -103,7 +103,7 @@ Then visit <http://localhost:8000>.
 
 | Activity | What it does |
 | --- | --- |
-| Ten games | The original four plus **Emoji Guess**, **Word Scramble**, **Would You Rather?**, **Tic Tac Toe** (vs bot or two players), **Snake** and **Sequence Flash** — short, replayable and saved like the others. Memory Match scales from 6 to 10 pairs by year group. |
+| Ten games | The original four plus **Emoji Guess**, **Word Scramble**, **Would You Rather?**, **Tic Tac Toe** (vs bot or two players), **Snake** (edges wrap around) and **Sequence Flash** — short, replayable and saved like the others. Memory Match has 10 levels, growing from 6 to 24 cards. |
 | Kindness Bingo | A fresh 5 × 5 card of 24 real-world kind missions plus a free centre. Detect rows, columns and diagonals; stamps and total kind acts are saved. |
 | Mood &amp; Gratitude | Five daily mood choices with gentle ideas, a 7-day check-in strip and a private gratitude jar. Includes a clear "not a mental health service" note. |
 | My Character | A CSS-drawn character with skin, hair, eyes, outfit, accessory and background choices. Earned badges appear on the character's shelf. |

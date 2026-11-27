@@ -15,8 +15,8 @@
   if (!root) return;
 
   var GAME_NAMES = {
-    iq: { name: "IQ Challenge", unit: "/ 10 right" },
-    memory: { name: "Memory Match", unit: "moves" },
+    iq: { name: "IQ Challenge", unit: "estimated IQ" },
+    memory: { name: "Memory Match", unit: "levels cleared" },
     maths: { name: "Quick Maths", unit: "/ 10 right" },
     reaction: { name: "Reaction Rush", unit: "ms average" },
     emoji: { name: "Emoji Guess", unit: "/ 8 right" },

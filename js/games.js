@@ -27,8 +27,8 @@
       icon: "🧠",
       name: "IQ Challenge",
       tag: "Logic & patterns",
-      desc: "Ten real brain teasers. Every answer gets a short explanation.",
-      unit: "/ 10 right",
+      desc: "Adaptive brain teasers, up to 50 questions, with a rough IQ estimate at the end.",
+      unit: "estimated IQ",
       betterHigh: true
     },
     {
@@ -36,9 +36,9 @@
       icon: "🃏",
       name: "Memory Match",
       tag: "Memory",
-      desc: "Flip the cards and find every pair. More pairs for older years.",
-      unit: "moves",
-      betterHigh: false
+      desc: "Ten levels, from 6 cards to 24. Clear one to unlock the next.",
+      unit: "levels cleared",
+      betterHigh: true
     },
     {
       id: "maths",
@@ -81,7 +81,7 @@
       icon: "🤔",
       name: "Would You Rather?",
       tag: "Choose a side",
-      desc: "Eight silly either-or questions, then a fun label based on your picks.",
+      desc: "Eight absurd either-or questions, then a fun label based on your picks.",
       unit: "rounds played",
       betterHigh: true
     },
@@ -99,7 +99,7 @@
       icon: "🐍",
       name: "Snake",
       tag: "Arcade classic",
-      desc: "Steer the snake, collect dots and dodge the walls and your own tail.",
+      desc: "Steer the snake, collect dots, wrap through the edges and avoid your tail.",
       unit: "apples",
       betterHigh: true
     },
@@ -285,7 +285,7 @@
 
   function getIQBank() {
     var data = window.WellbeingHubData && window.WellbeingHubData.iq;
-    return (data && data[currentLevel()]) || (data && data[7]) || [];
+    return (data && data.bank) || [];
   }
 
   function recommendedGame() {
@@ -324,122 +324,158 @@
   }
 
   function startIQ() {
-    var questions = getIQBank().map(function (item) {
-      var options = shuffle(
-        item.options.map(function (label, index) {
-          return { label: label, correct: index === item.answer };
-        })
-      );
-      return { q: item.q, options: options, why: item.why };
-    });
-
-    var index = 0;
+    var bank = getIQBank();
+    var maxQuestions = 50;
+    var startingYear = currentLevel();
+    var level = startingYear === 7 ? 3 : startingYear === 9 ? 7 : 5;
+    var streak = 0;
+    var used = {};
+    var current = null;
     var picks = [];
+    var index = 0;
+    var finished = false;
 
-    function correctCount() {
-      return questions.reduce(function (total, question, questionIndex) {
-        var pick = picks[questionIndex];
-        return total + (pick !== undefined && question.options[pick].correct ? 1 : 0);
-      }, 0);
+    function chooseQuestion() {
+      var pool = bank.filter(function (item) {
+        return !used[item.q] && Math.abs(item.level - level) <= 1;
+      });
+      if (!pool.length) {
+        pool = bank.filter(function (item) { return !used[item.q]; });
+      }
+      if (!pool.length) return null;
+
+      var chosen = pool[randomInt(0, pool.length - 1)];
+      used[chosen.q] = true;
+      var options = shuffle(chosen.options.map(function (label, optionIndex) {
+        return { label: label, correct: optionIndex === chosen.answer };
+      }));
+      var correctIndex = 0;
+      options.forEach(function (option, optionIndex) {
+        if (option.correct) correctIndex = optionIndex;
+      });
+      return { q: chosen.q, options: options, correctIndex: correctIndex, why: chosen.why, level: chosen.level };
+    }
+
+    function estimateIQ() {
+      if (!picks.length) return 100;
+      var earned = 0;
+      var possible = 0;
+      picks.forEach(function (item) {
+        earned += item.correct ? item.level : 0;
+        possible += item.level;
+      });
+      var ratio = possible ? earned / possible : 0;
+      var raw = 72 + ratio * 58;
+      var confidence = Math.min(1, picks.length / 15);
+      return Math.max(70, Math.min(140, Math.round(100 + (raw - 100) * confidence)));
+    }
+
+    function adapt(correct) {
+      if (correct) {
+        streak = streak > 0 ? streak + 1 : 1;
+        level += streak >= 2 ? 2 : 1;
+      } else {
+        streak = streak < 0 ? streak - 1 : -1;
+        level -= streak <= -2 ? 2 : 1;
+      }
+      level = Math.max(1, Math.min(10, level));
     }
 
     function render() {
-      var question = questions[index];
       var picked = picks[index];
       var answered = picked !== undefined;
-      var isCorrect = answered && question.options[picked].correct;
+      var isCorrect = answered && picked.correct;
+      var optionsHTML = current.options.map(function (option, optionIndex) {
+        var classes = "quiz-option";
+        if (answered && option.correct) classes += " is-correct";
+        if (answered && picked.option === optionIndex && !option.correct) classes += " is-wrong";
+        return (
+          '<button type="button" class="' + classes + '" data-option="' + optionIndex + '"' +
+          (answered ? " disabled" : "") + ">" +
+          '<span class="quiz-option__letter">' + String.fromCharCode(65 + optionIndex) + "</span>" +
+          "<span>" + esc(option.label) + "</span></button>"
+        );
+      }).join("");
 
-      var optionsHTML = question.options
-        .map(function (option, optionIndex) {
-          var classes = "quiz-option";
-          if (answered && option.correct) classes += " is-correct";
-          if (answered && picked === optionIndex && !option.correct) classes += " is-wrong";
-          return (
-            '<button type="button" class="' +
-            classes +
-            '" data-option="' +
-            optionIndex +
-            '"' +
-            (answered ? " disabled" : "") +
-            ">" +
-            '<span class="quiz-option__letter">' +
-            String.fromCharCode(65 + optionIndex) +
-            "</span>" +
-            "<span>" +
-            esc(option.label) +
-            "</span></button>"
-          );
-        })
-        .join("");
+      var actions = "";
+      if (answered) {
+        if (picks.length >= maxQuestions) {
+          actions = '<button class="btn btn--primary" type="button" data-finish>See my result →</button>';
+        } else {
+          actions = '<button class="btn btn--primary" type="button" data-next>Next question →</button>';
+          if (picks.length >= 5) {
+            actions += '<button class="btn btn--outline" type="button" data-finish>Finish now</button>';
+          }
+        }
+      }
 
       bodyEl.innerHTML =
         '<div class="game-round">' +
-        '<div class="game-round__top"><strong>Question ' +
-        (index + 1) +
-        " of " +
-        questions.length +
-        "</strong><span>Score: " +
-        correctCount() +
-        "</span></div>" +
-        progressBar(index, questions.length) +
-        '<h3 class="game-question">' +
-        esc(question.q) +
-        "</h3>" +
-        '<div class="quiz-options">' +
-        optionsHTML +
-        "</div>" +
+        '<div class="game-round__top"><strong>Question ' + (index + 1) + " / up to " + maxQuestions + "</strong>" +
+        "<span>Level " + current.level + " / 10</span></div>" +
+        progressBar(index, maxQuestions) +
+        '<h3 class="game-question">' + esc(current.q) + "</h3>" +
+        '<div class="quiz-options">' + optionsHTML + "</div>" +
         (answered
-          ? '<div class="answer-feedback ' +
-            (isCorrect ? "is-correct" : "is-wrong") +
-            '"><strong>' +
-            (isCorrect ? "Correct! 🎉" : "Not quite — here's why:") +
-            "</strong><p>" +
-            esc(question.why) +
-            "</p></div>" +
-            '<button class="btn btn--primary" type="button" data-next>' +
-            (index === questions.length - 1 ? "See my results ✓" : "Next question →") +
-            "</button>"
-          : "") +
+          ? '<div class="answer-feedback ' + (isCorrect ? "is-correct" : "is-wrong") + '">' +
+            "<strong>" + (isCorrect ? "Correct — nicely done." : "Not quite — here's why:") + "</strong>" +
+            "<p>" + esc(current.why) + "</p></div>" + actions
+          : '<p class="game-tip">Answer to move on. Get them right and the level goes up.</p>') +
         "</div>";
+    }
+
+    function finishNow() {
+      if (finished) return;
+      finished = true;
+      var correct = picks.filter(function (item) { return item.correct; }).length;
+      var iq = estimateIQ();
+      var hardest = picks.reduce(function (max, item) { return Math.max(max, item.level); }, level);
+      var message =
+        iq >= 120 ? "You handled the tough ones with ease." :
+        iq >= 105 ? "Strong pattern spotting across the levels." :
+        iq >= 90 ? "Solid thinking — try more questions next time." :
+        "Keep going — these puzzles get easier with practice.";
+      finish(
+        "iq",
+        iq,
+        '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🧠</span>' +
+          "<h3>Estimated IQ: " + iq + "</h3>" +
+          "<p>" + message + " " + correct + " of " + picks.length + " correct · hardest level " + hardest + "/10.</p>" +
+          "<small>A rough, game-style estimate for fun — not a clinical IQ test.</small></div>"
+      );
     }
 
     bodyEl.onclick = function (event) {
       var option = event.target.closest("[data-option]");
       if (option && picks[index] === undefined) {
-        picks[index] = Number(option.dataset.option);
+        var choice = Number(option.dataset.option);
+        var correct = choice === current.correctIndex;
+        picks[index] = { correct: correct, option: choice, level: current.level };
+        adapt(correct);
         render();
         return;
       }
-      if (!event.target.closest("[data-next]")) return;
-
-      if (index < questions.length - 1) {
-        index += 1;
-        render();
-      } else {
-        var score = correctCount();
-        var message =
-          score === 10
-            ? "Perfect! You spotted every pattern."
-            : score >= 7
-            ? "Great thinking — you got most of them."
-            : score >= 4
-            ? "Good effort. Try again and see if you can beat it."
-            : "Nice try. These puzzles get easier with practice.";
-        finish(
-          "iq",
-          score,
-          '<div class="game-result">' +
-            '<span class="game-result__icon" aria-hidden="true">🧠</span>' +
-            "<h3>" +
-            score +
-            " / 10 correct</h3><p>" +
-            message +
-            "</p><small>Brain teasers are practice, not an official IQ test.</small></div>"
-        );
+      if (event.target.closest("[data-finish]")) {
+        finishNow();
+        return;
       }
+      if (!event.target.closest("[data-next]")) return;
+      if (picks.length >= maxQuestions) {
+        finishNow();
+        return;
+      }
+      index += 1;
+      current = chooseQuestion();
+      if (!current) {
+        finishNow();
+        return;
+      }
+      render();
     };
 
-    render();
+    current = chooseQuestion();
+    if (!current) finishNow();
+    else render();
     return {
       cleanup: function () {
         bodyEl.onclick = null;
@@ -449,22 +485,46 @@
 
   /* ---------- Game 2: Memory Match ---------- */
   function startMemory() {
-    var pool = ["🍎", "⭐", "🎈", "🐻", "🌈", "🍀", "🚀", "🎧", "🧊", "🪐"];
-    var pairCount = currentLevel() === 9 ? 10 : currentLevel() === 8 ? 8 : 6;
-    var emojis = pool.slice(0, pairCount);
-    var columns = pairCount === 10 ? 5 : 4;
-    var deck = shuffle(
-      emojis.concat(emojis).map(function (emoji) {
-        return { emoji: emoji, matched: false };
-      })
-    );
-    var flipped = [];
-    var matched = 0;
-    var moves = 0;
-    var seconds = 0;
+    var MAX_LEVELS = 10;
+    var pool = ["🍎", "⭐", "🎈", "🐻", "🌈", "🍀", "🚀", "🎧", "🧊", "🪐", "🎲", "🌙"];
+    var unlocked = Number(hub.storage.get("memoryLevel", 1)) || 1;
+    unlocked = Math.max(1, Math.min(MAX_LEVELS, unlocked));
+    var level = unlocked;
+    var emojis;
+    var deck;
+    var flipped;
+    var matched;
+    var moves;
+    var seconds;
     var lock = false;
     var timer = null;
     var flipTimer = null;
+
+    function columnsFor(pairCount) {
+      var cards = pairCount * 2;
+      return cards <= 16 ? 4 : cards <= 20 ? 5 : 6;
+    }
+
+    function setupLevel(nextLevel) {
+      level = Math.max(1, Math.min(MAX_LEVELS, nextLevel));
+      var pairCount = level + 2;
+      emojis = pool.slice(0, pairCount);
+      deck = shuffle(
+        emojis.concat(emojis).map(function (emoji) {
+          return { emoji: emoji, matched: false };
+        })
+      );
+      flipped = [];
+      matched = 0;
+      moves = 0;
+      seconds = 0;
+      lock = false;
+      window.clearInterval(timer);
+      window.clearTimeout(flipTimer);
+      timer = null;
+      flipTimer = null;
+      render();
+    }
 
     function render() {
       var cardsHTML = deck
@@ -474,33 +534,28 @@
             '<button type="button" class="memory-card' +
             (revealed ? " is-flipped" : "") +
             (card.matched ? " is-matched" : "") +
-            '" data-card="' +
-            index +
-            '" aria-label="' +
-            (revealed ? card.emoji : "Hidden card") +
-            '">' +
-            '<span aria-hidden="true">' +
-            (revealed ? card.emoji : "❓") +
-            "</span></button>"
+            '" data-card="' + index + '" aria-label="' + (revealed ? card.emoji : "Hidden card") + '">' +
+            '<span aria-hidden="true">' + (revealed ? card.emoji : "❓") + "</span></button>"
           );
         })
         .join("");
 
+      var levelButtons = "";
+      for (var i = 1; i <= unlocked; i += 1) {
+        levelButtons += '<button type="button" class="memory-level' +
+          (i === level ? " is-active" : "") +
+          '" data-memory-level="' + i + '">' + i + "</button>";
+      }
+
       bodyEl.innerHTML =
         '<div class="game-round">' +
-        '<div class="game-round__top"><strong>Find all ' +
-        pairCount +
-        " pairs</strong><span>" +
-        moves +
-        " moves · " +
-        seconds +
-        "s</span></div>" +
-        '<div class="memory-grid" style="grid-template-columns: repeat(' +
-        columns +
-        ', minmax(0, 1fr));">' +
+        '<div class="game-round__top"><strong>Level ' + level + " / " + MAX_LEVELS + " · " + emojis.length + " pairs</strong><span>" +
+        moves + " moves · " + seconds + "s</span></div>" +
+        '<div class="memory-levels">' + levelButtons + "</div>" +
+        '<div class="memory-grid" style="grid-template-columns: repeat(' + columnsFor(emojis.length) + ', minmax(0, 1fr));">' +
         cardsHTML +
         "</div>" +
-        '<p class="game-tip">Tip: remember where each emoji is hiding.</p>' +
+        '<p class="game-tip">Clear a level to unlock the next one. More cards each time.</p>' +
         "</div>";
     }
 
@@ -514,6 +569,12 @@
     }
 
     bodyEl.onclick = function (event) {
+      var levelButton = event.target.closest("[data-memory-level]");
+      if (levelButton) {
+        setupLevel(Number(levelButton.dataset.memoryLevel));
+        return;
+      }
+
       var card = event.target.closest("[data-card]");
       if (!card) return;
       var index = Number(card.dataset.card);
@@ -544,21 +605,29 @@
         if (matched === emojis.length) {
           window.clearInterval(timer);
           timer = null;
+          var bestMoves = hub.storage.get("memoryBestMoves", {}) || {};
+          if (!bestMoves[level] || moves < bestMoves[level]) {
+            bestMoves[level] = moves;
+            hub.storage.set("memoryBestMoves", bestMoves);
+          }
+          var cleared = level;
+          var nextUnlocked = Math.min(MAX_LEVELS, Math.max(unlocked, level + 1));
+          if (nextUnlocked !== unlocked) {
+            unlocked = nextUnlocked;
+            hub.storage.set("memoryLevel", unlocked);
+          }
           finish(
             "memory",
-            moves,
+            cleared,
             '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🃏</span>' +
-              "<h3>All pairs found!</h3><p>" +
-              moves +
-              " moves in " +
-              seconds +
-              " seconds.</p><small>Fewer moves means a sharper memory.</small></div>"
+              "<h3>Level " + cleared + " cleared!</h3><p>" + moves + " moves in " + seconds + " seconds.</p>" +
+              "<small>" + (cleared < MAX_LEVELS ? "Next level unlocked — press Play again to try it." : "All 10 levels cleared. Sharp memory!") + "</small></div>"
           );
         }
       }, 700);
     };
 
-    render();
+    setupLevel(level);
     return {
       cleanup: function () {
         bodyEl.onclick = null;
@@ -1524,16 +1593,17 @@
         score,
         '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🐍</span>' +
           "<h3>You collected " + score + (score === 1 ? " apple" : " apples") + "</h3>" +
-          "<p>Keep your distance from the edges and your own tail.</p></div>"
+          "<p>You wrap around the edges — just watch your own tail.</p></div>"
       );
     }
 
     function step() {
       direction = nextDirection;
       var head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
-      var wall = head.x < 0 || head.y < 0 || head.x >= SIZE || head.y >= SIZE;
+      head.x = (head.x + SIZE) % SIZE;
+      head.y = (head.y + SIZE) % SIZE;
       var self = snake.some(function (part) { return part.x === head.x && part.y === head.y; });
-      if (wall || self) {
+      if (self) {
         gameOver();
         return;
       }

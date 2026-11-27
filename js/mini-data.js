@@ -51,16 +51,20 @@
     ],
 
     wyr: [
-      { a: "Explore a new place", b: "Stay in your favourite spot", tagA: "Curious", tagB: "Calm" },
-      { a: "Be the first to speak", b: "Listen and think first", tagA: "Brave", tagB: "Thoughtful" },
-      { a: "Draw what you see", b: "Write about what you feel", tagA: "Creative", tagB: "Reflective" },
-      { a: "Help someone who is stuck", b: "Cheer them on from the side", tagA: "Kind", tagB: "Supportive" },
-      { a: "Try a strange new food", b: "Stick to your usual favourite", tagA: "Adventurous", tagB: "Loyal" },
-      { a: "Solve a tricky puzzle", b: "Have a good laugh instead", tagA: "Determined", tagB: "Funny" },
-      { a: "Lead the group", b: "Make sure everyone is included", tagA: "Leader", tagB: "Fair" },
-      { a: "Plan the whole day", b: "See what happens", tagA: "Organised", tagB: "Spontaneous" },
-      { a: "Learn a new skill", b: "Practise one you already love", tagA: "Growth", tagB: "Focused" },
-      { a: "Tell a joke", b: "Give a genuine compliment", tagA: "Funny", tagB: "Kind" }
+      { a: "Take $1 million in cash", b: "Get a permanent mansion with a butler", tagA: "Big Spender", tagB: "Lounge Legend" },
+      { a: "Have a pet dragon", b: "Have a pet dinosaur", tagA: "Fire Fancier", tagB: "Dino Devotee" },
+      { a: "Never do homework again", b: "Never do chores again", tagA: "Free Timer", tagB: "Couch Champion" },
+      { a: "Be able to fly", b: "Be able to turn invisible", tagA: "Sky Hopper", tagB: "Sneaky Ninja" },
+      { a: "Eat only pizza for a year", b: "Eat only ice cream for a year", tagA: "Pizza Person", tagB: "Sundae Soul" },
+      { a: "Live on a space station", b: "Live in an underwater base", tagA: "Star Gazer", tagB: "Deep Diver" },
+      { a: "Have a robot butler", b: "Have a personal jetpack", tagA: "Lazy Luxury", tagB: "Sky Commuter" },
+      { a: "Win every board game", b: "Never lose at rock paper scissors", tagA: "Game Master", tagB: "Lucky Hand" },
+      { a: "Be a famous chef", b: "Be a famous video game champion", tagA: "Master Cook", tagB: "High Score Hero" },
+      { a: "Make summer last forever", b: "Make winter last forever", tagA: "Sun Worshipper", tagB: "Snow Lover" },
+      { a: "Talk to animals", b: "Talk to plants", tagA: "Animal Whisperer", tagB: "Plant Parent" },
+      { a: "Run at super speed", b: "Have super strength", tagA: "Speed Demon", tagB: "Strong Stuff" },
+      { a: "Free cinema tickets for life", b: "Free concert tickets for life", tagA: "Film Buff", tagB: "Front Row Fan" },
+      { a: "Own a private island", b: "Own a private train", tagA: "Island Boss", tagB: "Rail Tycoon" }
     ]
   };
 })();

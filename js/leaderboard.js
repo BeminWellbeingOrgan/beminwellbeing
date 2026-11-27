@@ -16,11 +16,11 @@
   var KEY_MINE = "leaderboardMine";
 
   var ACTIVITIES = [
-    { id: "iq", label: "IQ Challenge", icon: "🧠", unit: "/ 10", betterHigh: true },
+    { id: "iq", label: "IQ Challenge", icon: "🧠", unit: "IQ est.", betterHigh: true },
     { id: "maths", label: "Quick Maths", icon: "⚡", unit: "/ 10", betterHigh: true },
     { id: "emoji", label: "Emoji Guess", icon: "🔤", unit: "/ 8", betterHigh: true },
     { id: "scramble", label: "Word Scramble", icon: "🔀", unit: "/ 8", betterHigh: true },
-    { id: "memory", label: "Memory Match", icon: "🃏", unit: "moves", betterHigh: false },
+    { id: "memory", label: "Memory Match", icon: "🃏", unit: "levels", betterHigh: true },
     { id: "reaction", label: "Reaction Rush", icon: "💥", unit: "ms", betterHigh: false },
     { id: "wyr", label: "Would You Rather?", icon: "🤔", unit: "rounds", betterHigh: true },
     { id: "tictactoe", label: "Tic Tac Toe", icon: "⭕", unit: "/ 3 wins", betterHigh: true },
