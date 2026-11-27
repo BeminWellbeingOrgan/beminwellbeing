@@ -1226,11 +1226,7 @@
         return (
           '<button type="button" class="wyr-option' +
           (chosen ? " is-chosen" : "") +
-          '" data-wyr="' +
-          side +
-          '"' +
-          (answered ? " disabled" : "") +
-          ">" +
+          '" data-wyr="' + side + '" aria-pressed="' + (chosen ? "true" : "false") + '">' +
           '<span class="wyr-option__letter" aria-hidden="true">' +
           side.toUpperCase() +
           "</span>" +
@@ -1257,18 +1253,23 @@
         (answered
           ? '<button class="btn btn--primary" type="button" data-next>' +
             (index === questions.length - 1 ? "See my label ✓" : "Next question →") +
-            "</button>"
+            '</button><p class="game-tip">Tap the other option if you want to change your answer.</p>'
           : '<p class="game-tip">There are no right answers. Pick what feels like you.</p>') +
         "</div>";
     }
 
     bodyEl.onclick = function (event) {
       var option = event.target.closest("[data-wyr]");
-      if (option && picks[index] === undefined) {
+      if (option) {
         var side = option.dataset.wyr;
+        if (picks[index] === side) return;
         picks[index] = side;
-        var tag = questions[index]["tag" + side.toUpperCase()];
-        tally[tag] = (tally[tag] || 0) + 1;
+        tally = {};
+        picks.forEach(function (pick, pickIndex) {
+          if (!pick) return;
+          var tag = questions[pickIndex]["tag" + pick.toUpperCase()];
+          tally[tag] = (tally[tag] || 0) + 1;
+        });
         render();
         return;
       }
