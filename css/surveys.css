@@ -35,9 +35,9 @@
   width: 76px;
   height: 76px;
   margin: 0 auto 18px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
-  font-size: 2.2rem;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  font-size: 2rem;
 }
 
 .survey__intro h2,
@@ -71,14 +71,14 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--muted);
 }
 
 .survey__note {
   margin: 22px 0 0;
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   text-align: center;
 }
@@ -94,14 +94,14 @@
 }
 
 .survey__count {
-  font-weight: 900;
+  font-weight: 700;
   font-size: 1.05rem;
   color: var(--primary);
 }
 
 .survey__pill {
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--muted);
   background: var(--primary-soft);
   padding: 6px 13px;
@@ -137,7 +137,7 @@
   border: 2px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.98rem;
   cursor: pointer;
   transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease,
@@ -154,7 +154,7 @@
 .option.is-selected {
   border-color: var(--primary);
   background: var(--primary-soft);
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+  box-shadow: 0 0 0 3px var(--border);
 }
 
 .option__letter {
@@ -167,7 +167,7 @@
   background: #fff;
   border: 1px solid var(--border);
   color: var(--primary);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .option.is-selected .option__letter {
@@ -245,8 +245,8 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  height: 3px;
+  background: var(--primary);
 }
 
 .result-card__top {
@@ -266,7 +266,7 @@
   border-radius: 12px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .result-card__icon {
@@ -287,7 +287,7 @@
 
 .result-card__label {
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--primary);
@@ -313,7 +313,7 @@
   left: 0;
   top: 0;
   color: var(--secondary-dark);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .result-card__meta {
@@ -324,7 +324,7 @@
   background: var(--secondary-soft);
   color: var(--secondary-dark);
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .results__extra {
@@ -335,8 +335,8 @@
   text-align: center;
   padding: 22px;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
-  border: 1px solid rgba(108, 92, 231, 0.12);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
 }
 
 .results__note-card h3 {
@@ -351,7 +351,7 @@
 
 .results__note-card a {
   color: var(--primary);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .mini-challenges {

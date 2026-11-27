@@ -57,6 +57,33 @@
       desc: "Tap the button the moment it turns green. Five rounds.",
       unit: "ms average",
       betterHigh: false
+    },
+    {
+      id: "emoji",
+      icon: "🔤",
+      name: "Emoji Guess",
+      tag: "Quick fire",
+      desc: "Eight emojis, four choices each. How fast can you spot the word?",
+      unit: "/ 8 right",
+      betterHigh: true
+    },
+    {
+      id: "scramble",
+      icon: "🔀",
+      name: "Word Scramble",
+      tag: "Words",
+      desc: "Unscramble eight mixed-up words. Hints are there if you need them.",
+      unit: "/ 8 right",
+      betterHigh: true
+    },
+    {
+      id: "wyr",
+      icon: "🤔",
+      name: "Would You Rather?",
+      tag: "Choose a side",
+      desc: "Eight silly either-or questions, then a fun label based on your picks.",
+      unit: "rounds played",
+      betterHigh: true
     }
   ];
 
@@ -66,6 +93,19 @@
     return GAMES.find(function (game) {
       return game.id === id;
     });
+  }
+
+  function gameTint(game) {
+    var tints = {
+      iq: "primary",
+      memory: "pink",
+      maths: "accent",
+      reaction: "blue",
+      emoji: "secondary",
+      scramble: "pink",
+      wyr: "accent"
+    };
+    return tints[game.id] || "primary";
   }
 
   function bestLabel(game) {
@@ -83,7 +123,7 @@
         '<button class="game-card" type="button" data-game="' +
         game.id +
         '" style="--game-tint: var(--' +
-        (game.id === "iq" ? "primary" : game.id === "memory" ? "pink" : game.id === "maths" ? "accent" : "blue") +
+        gameTint(game) +
         '-soft)">' +
         (recommended === game.id
           ? '<span class="game-card__flag">Picked for you</span>'
@@ -164,6 +204,9 @@
     else if (id === "memory") active = startMemory();
     else if (id === "maths") active = startMaths();
     else if (id === "reaction") active = startReaction();
+    else if (id === "emoji") active = startEmoji();
+    else if (id === "scramble") active = startScramble();
+    else if (id === "wyr") active = startWyr();
   }
 
   function closeGame() {
@@ -810,6 +853,361 @@
       cleanup: function () {
         bodyEl.onclick = null;
         window.clearTimeout(delayTimer);
+      }
+    };
+  }
+
+  /* ---------- Quick game 1: Emoji Guess ---------- */
+  function startEmoji() {
+    var source = (window.WellbeingHubMiniData && window.WellbeingHubMiniData.emoji) || [];
+    var questions = shuffle(source)
+      .slice(0, 8)
+      .map(function (item) {
+        return { icon: item.icon, answer: item.answer, options: shuffle(item.options.slice()) };
+      });
+    var index = 0;
+    var picks = [];
+
+    function score() {
+      return questions.reduce(function (total, question, i) {
+        return total + (picks[i] === question.answer ? 1 : 0);
+      }, 0);
+    }
+
+    function render() {
+      var question = questions[index];
+      var answered = picks[index] !== undefined;
+      var isCorrect = answered && picks[index] === question.answer;
+
+      var optionsHTML = question.options
+        .map(function (label) {
+          var classes = "quiz-option";
+          if (answered && label === question.answer) classes += " is-correct";
+          if (answered && picks[index] === label && !isCorrect) classes += " is-wrong";
+          return (
+            '<button type="button" class="' +
+            classes +
+            '" data-emoji-option="' +
+            esc(label) +
+            '"' +
+            (answered ? " disabled" : "") +
+            ">" +
+            esc(label) +
+            "</button>"
+          );
+        })
+        .join("");
+
+      bodyEl.innerHTML =
+        '<div class="game-round emoji-round">' +
+        '<div class="game-round__top"><strong>Round ' +
+        (index + 1) +
+        " of " +
+        questions.length +
+        "</strong><span>Score: " +
+        score() +
+        "</span></div>" +
+        progressBar(index, questions.length) +
+        '<div class="emoji-big" aria-hidden="true">' +
+        esc(question.icon) +
+        "</div>" +
+        '<h3 class="game-question emoji-question">What is this?</h3>' +
+        '<div class="quiz-options">' +
+        optionsHTML +
+        "</div>" +
+        (answered
+          ? '<div class="answer-feedback ' +
+            (isCorrect ? "is-correct" : "is-wrong") +
+            '"><strong>' +
+            (isCorrect ? "Spot on! 🎉" : "The answer was " + esc(question.answer) + ".") +
+            "</strong></div>" +
+            '<button class="btn btn--primary" type="button" data-next>' +
+            (index === questions.length - 1 ? "See my results ✓" : "Next emoji →") +
+            "</button>"
+          : "") +
+        "</div>";
+    }
+
+    bodyEl.onclick = function (event) {
+      var option = event.target.closest("[data-emoji-option]");
+      if (option && picks[index] === undefined) {
+        picks[index] = option.dataset.emojiOption;
+        render();
+        return;
+      }
+      if (!event.target.closest("[data-next]")) return;
+      if (index < questions.length - 1) {
+        index += 1;
+        render();
+      } else {
+        var finalScore = score();
+        finish(
+          "emoji",
+          finalScore,
+          '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🔤</span>' +
+            "<h3>" +
+            finalScore +
+            " / 8 right</h3><p>" +
+            (finalScore === 8
+              ? "Emoji expert! You read every clue."
+              : finalScore >= 5
+              ? "Great eye — you got most of them."
+              : "Nice try. Have another go and see if you beat it.") +
+            "</p><small>No speed pressure here — just a quick fun break.</small></div>"
+        );
+      }
+    };
+
+    render();
+    return {
+      cleanup: function () {
+        bodyEl.onclick = null;
+      }
+    };
+  }
+
+  /* ---------- Quick game 2: Word Scramble ---------- */
+  function scrambleWord(word) {
+    var letters = shuffle(word.split(""));
+    var scrambled = letters.join("");
+    if (scrambled === word) scrambled = letters.slice(1).concat(letters[0]).join("");
+    return scrambled;
+  }
+
+  function startScramble() {
+    var source = (window.WellbeingHubMiniData && window.WellbeingHubMiniData.scramble) || [];
+    var questions = shuffle(source)
+      .slice(0, 8)
+      .map(function (item) {
+        return { word: item.word, hint: item.hint, scrambled: scrambleWord(item.word) };
+      });
+    var index = 0;
+    var correct = 0;
+    var typed = "";
+    var results = [];
+    var hintOn = false;
+
+    function render() {
+      var question = questions[index];
+      var done = results[index] !== undefined;
+      var wasRight = results[index] === true;
+      var masked =
+        question.word.charAt(0) +
+        " _".repeat(Math.max(0, question.word.length - 1));
+
+      bodyEl.innerHTML =
+        '<div class="game-round scramble-round">' +
+        '<div class="game-round__top"><strong>Word ' +
+        (index + 1) +
+        " of " +
+        questions.length +
+        "</strong><span>" +
+        correct +
+        " correct</span></div>" +
+        progressBar(index, questions.length) +
+        '<div class="scramble-word" aria-label="Scrambled letters">' +
+        esc(question.scrambled) +
+        "</div>" +
+        '<p class="scramble-hint">' +
+        esc(question.hint) +
+        "</p>" +
+        (done
+          ? '<div class="answer-feedback ' +
+            (wasRight ? "is-correct" : "is-wrong") +
+            '"><strong>' +
+            (wasRight ? "You got it! 🎉" : "The word was “" + esc(question.word) + "”.") +
+            "</strong></div>" +
+            '<button class="btn btn--primary" type="button" data-next>' +
+            (index === questions.length - 1 ? "See my results ✓" : "Next word →") +
+            "</button>"
+          : '<div class="scramble-form">' +
+            '<label class="sr-only" for="scrambleInput">Type the unscrambled word</label>' +
+            '<input id="scrambleInput" class="scramble-input" type="text" autocomplete="off" ' +
+            'spellcheck="false" placeholder="Type the word here" value="' +
+            esc(typed) +
+            '" data-scramble-input>' +
+            '<button class="btn btn--primary" type="button" data-check>Check</button>' +
+            "</div>" +
+            '<div class="scramble-tools">' +
+            '<button class="btn btn--ghost" type="button" data-hint>' +
+            (hintOn ? "Hint: " + esc(masked) : "Show a hint 💡") +
+            "</button>" +
+            '<button class="btn btn--ghost" type="button" data-skip>Skip this one →</button>' +
+            "</div>") +
+        "</div>";
+    }
+
+    function submit(guessed) {
+      if (results[index] !== undefined) return;
+      var right =
+        guessed === true ||
+        String(guessed || "")
+          .trim()
+          .toLowerCase() === questions[index].word.toLowerCase();
+      results[index] = right;
+      if (right) correct += 1;
+      typed = "";
+      hintOn = false;
+      render();
+    }
+
+    bodyEl.oninput = function (event) {
+      if (event.target.matches("[data-scramble-input]")) typed = event.target.value;
+    };
+
+    bodyEl.onclick = function (event) {
+      if (event.target.closest("[data-check]")) {
+        submit(typed);
+        return;
+      }
+      if (event.target.closest("[data-hint]")) {
+        hintOn = true;
+        render();
+        return;
+      }
+      if (event.target.closest("[data-skip]")) {
+        submit(false);
+        return;
+      }
+      if (!event.target.closest("[data-next]")) return;
+      if (index < questions.length - 1) {
+        index += 1;
+        render();
+      } else {
+        finish(
+          "scramble",
+          correct,
+          '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🔀</span>' +
+            "<h3>" +
+            correct +
+            " / 8 words</h3><p>" +
+            (correct === 8
+              ? "Word wizard! Every letter found its place."
+              : correct >= 5
+              ? "Great word power — try again to beat your score."
+              : "Good effort. Hints are there to help you learn.") +
+            "</p><small>Scrambling is practice, never a test you need to worry about.</small></div>"
+        );
+      }
+    };
+
+    render();
+    return {
+      cleanup: function () {
+        bodyEl.onclick = null;
+        bodyEl.oninput = null;
+      }
+    };
+  }
+
+  /* ---------- Quick game 3: Would You Rather? ---------- */
+  function startWyr() {
+    var source = (window.WellbeingHubMiniData && window.WellbeingHubMiniData.wyr) || [];
+    var questions = shuffle(source).slice(0, 8);
+    var index = 0;
+    var picks = [];
+    var tally = {};
+
+    function render() {
+      var question = questions[index];
+      var answered = picks[index] !== undefined;
+
+      function option(side) {
+        var chosen = answered && picks[index] === side;
+        return (
+          '<button type="button" class="wyr-option' +
+          (chosen ? " is-chosen" : "") +
+          '" data-wyr="' +
+          side +
+          '"' +
+          (answered ? " disabled" : "") +
+          ">" +
+          '<span class="wyr-option__letter" aria-hidden="true">' +
+          side.toUpperCase() +
+          "</span>" +
+          "<span>" +
+          esc(question[side]) +
+          "</span></button>"
+        );
+      }
+
+      bodyEl.innerHTML =
+        '<div class="game-round wyr-round">' +
+        '<div class="game-round__top"><strong>Round ' +
+        (index + 1) +
+        " of " +
+        questions.length +
+        "</strong><span>Fun only</span></div>" +
+        progressBar(index, questions.length) +
+        '<h3 class="game-question wyr-question">Would you rather…</h3>' +
+        '<div class="wyr-options">' +
+        option("a") +
+        '<span class="wyr-versus" aria-hidden="true">OR</span>' +
+        option("b") +
+        "</div>" +
+        (answered
+          ? '<button class="btn btn--primary" type="button" data-next>' +
+            (index === questions.length - 1 ? "See my label ✓" : "Next question →") +
+            "</button>"
+          : '<p class="game-tip">There are no right answers. Pick what feels like you.</p>') +
+        "</div>";
+    }
+
+    bodyEl.onclick = function (event) {
+      var option = event.target.closest("[data-wyr]");
+      if (option && picks[index] === undefined) {
+        var side = option.dataset.wyr;
+        picks[index] = side;
+        var tag = questions[index]["tag" + side.toUpperCase()];
+        tally[tag] = (tally[tag] || 0) + 1;
+        render();
+        return;
+      }
+      if (!event.target.closest("[data-next]")) return;
+      if (index < questions.length - 1) {
+        index += 1;
+        render();
+      } else {
+        var top = Object.keys(tally).sort(function (a, b) {
+          return tally[b] - tally[a];
+        });
+        var first = top[0] || "Curious";
+        var second = top[1] || "Kind";
+        var bars = top
+          .slice(0, 4)
+          .map(function (tag) {
+            return (
+              '<div class="wyr-bar"><span>' +
+              esc(tag) +
+              '</span><span class="wyr-bar__track"><span class="wyr-bar__fill" style="width:' +
+              Math.round((tally[tag] / questions.length) * 100) +
+              '%"></span></span><strong>' +
+              tally[tag] +
+              "</strong></div>"
+            );
+          })
+          .join("");
+        finish(
+          "wyr",
+          questions.length,
+          '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🤔</span>' +
+            "<h3>The " +
+            esc(first) +
+            " " +
+            esc(second) +
+            "</h3>" +
+            "<p>That is just for fun — your mix is your own.</p>" +
+            '<div class="wyr-bars">' +
+            bars +
+            "</div></div>"
+        );
+      }
+    };
+
+    render();
+    return {
+      cleanup: function () {
+        bodyEl.onclick = null;
       }
     };
   }

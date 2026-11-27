@@ -18,12 +18,49 @@
     { key: "strengths", label: "Strengths", href: "strengths.html" },
     { key: "hobbies", label: "Hobbies", href: "hobbies.html" },
     { key: "good", label: "Do Good", href: "good.html" },
-    { key: "games", label: "Brain Games", href: "games.html" },
+    { key: "games", label: "Games", href: "games.html" },
+    {
+      key: "more",
+      label: "More",
+      href: "#",
+      children: [
+        { key: "bingo", label: "Kindness Bingo", href: "bingo.html", icon: "💛" },
+        { key: "mood", label: "Mood & Gratitude", href: "mood.html", icon: "🌈" },
+        { key: "avatar", label: "My Character", href: "avatar.html", icon: "🧑‍🎨" },
+        { key: "leaderboard", label: "Leaderboard", href: "leaderboard.html", icon: "🏆" }
+      ]
+    },
     { key: "progress", label: "My Progress", href: "progress.html", cta: true }
   ];
 
   function navLinksHTML() {
     return NAV_ITEMS.map(function (item) {
+      if (item.children) {
+        return (
+          '<li class="nav__item--more">' +
+          '<button class="nav__link nav__more-toggle" type="button" ' +
+          'aria-expanded="false" aria-controls="moreMenu" data-more-toggle>' +
+          item.label +
+          ' <span aria-hidden="true">▾</span></button>' +
+          '<ul class="nav__dropdown" id="moreMenu" data-more-menu>' +
+          item.children
+            .map(function (child) {
+              return (
+                '<li><a class="nav__link nav__dropdown-link" href="' +
+                child.href +
+                '" data-nav="' +
+                child.key +
+                '"><span aria-hidden="true">' +
+                child.icon +
+                "</span> " +
+                child.label +
+                "</a></li>"
+              );
+            })
+            .join("") +
+          "</ul></li>"
+        );
+      }
       return (
         '<li><a class="nav__link' +
         (item.cta ? " nav__link--cta" : "") +
@@ -36,6 +73,12 @@
         "</a></li>"
       );
     }).join("");
+  }
+
+  function allNavItems() {
+    return NAV_ITEMS.reduce(function (list, item) {
+      return list.concat(item.children ? item.children : [item]);
+    }, []);
   }
 
   function renderHeader() {
@@ -74,9 +117,14 @@
       "<div>" +
       "<h3>Explore</h3>" +
       '<ul class="footer__links">' +
-      NAV_ITEMS.map(function (item) {
-        return '<li><a href="' + item.href + '">' + item.label + "</a></li>";
-      }).join("") +
+      allNavItems()
+        .filter(function (item) {
+          return item.href !== "#";
+        })
+        .map(function (item) {
+          return '<li><a href="' + item.href + '">' + item.label + "</a></li>";
+        })
+        .join("") +
       "</ul>" +
       "</div>" +
       "<div>" +
@@ -97,7 +145,7 @@
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // Active navigation link.
+  // Active navigation link (including pages tucked inside the More menu).
   var currentPage = document.body.dataset.page || "home";
   document.querySelectorAll(".nav__link").forEach(function (link) {
     if (link.dataset.nav === currentPage) {
@@ -105,6 +153,43 @@
       link.setAttribute("aria-current", "page");
     }
   });
+  var moreToggle = document.querySelector("[data-more-toggle]");
+  var moreMenu = document.querySelector("[data-more-menu]");
+  if (moreToggle && moreMenu) {
+    var childActive = Array.prototype.some.call(
+      moreMenu.querySelectorAll("a"),
+      function (link) {
+        return link.dataset.nav === currentPage;
+      }
+    );
+    if (childActive) moreToggle.classList.add("is-active");
+
+    function closeMore() {
+      moreMenu.classList.remove("is-open");
+      moreToggle.setAttribute("aria-expanded", "false");
+    }
+
+    moreToggle.addEventListener("click", function (event) {
+      event.stopPropagation();
+      var open = moreMenu.classList.toggle("is-open");
+      moreToggle.setAttribute("aria-expanded", String(open));
+      if (open && list) list.classList.add("is-open");
+    });
+
+    moreMenu.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeMore();
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".nav__item--more")) closeMore();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMore();
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 860) closeMore();
+    });
+  }
 
   // Mobile menu.
   var toggle = document.getElementById("navToggle");

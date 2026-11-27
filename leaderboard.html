@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A private-by-default class leaderboard for Wellbeing Hub activities. Publish an alias and a score — never a real name or personal details." />
+    <title>Leaderboard | Wellbeing Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/leaderboard.css" />
+    <link rel="stylesheet" href="css/extras.css" />
+  </head>
+
+  <body data-page="leaderboard">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header" id="site-header"></header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="container page-hero__inner" data-reveal>
+          <div class="page-hero__icon" aria-hidden="true">🏆</div>
+          <span class="eyebrow">Quick &amp; competitive</span>
+          <h1>Leaderboard</h1>
+          <p>
+            Pick a fun alias, publish a best score and cheer everyone on. Only the
+            alias, the activity and the score are ever shared — never your real
+            name, age or answers.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--survey">
+        <div class="container">
+          <div class="board-status" id="board-status" data-reveal></div>
+
+          <div class="board-layout">
+            <div class="board-main" data-reveal>
+              <div class="board-tabs" id="board-tabs" role="group" aria-label="Choose an activity board"></div>
+              <div class="board-table" id="board-table" aria-live="polite"></div>
+            </div>
+
+            <aside class="board-side" data-reveal>
+              <div class="board-side__card" id="alias-card"></div>
+              <div class="board-side__card" id="publish-card"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <div class="callout" data-reveal>
+            <div class="callout__icon" aria-hidden="true">🔐</div>
+            <div>
+              <h2>Fair and kind, always</h2>
+              <p>
+                Use a nickname, not your real name. Scores are for fun — bragging
+                rights only. Unkind aliases or made-up scores can be removed by the
+                school. You can change your alias whenever you like.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/app.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/badges.js"></script>
+    <script src="js/daily.js"></script>
+    <script src="js/leaderboard-config.js"></script>
+    <script src="js/leaderboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A kindness bingo card with 25 small, real missions for Year 7–9 students. Stamp a square, spot a line, shout bingo." />
+    <title>Kindness Bingo | Wellbeing Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/bingo.css" />
+    <link rel="stylesheet" href="css/extras.css" />
+  </head>
+
+  <body data-page="bingo">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header" id="site-header"></header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="container page-hero__inner" data-reveal>
+          <div class="page-hero__icon" aria-hidden="true">💛</div>
+          <span class="eyebrow">Quick &amp; replayable</span>
+          <h1>Kindness Bingo</h1>
+          <p>
+            Twenty-five tiny kind acts. Stamp one when you actually do it, get five
+            in a line, and you have bingo. Small steps really do add up.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--survey">
+        <div class="container">
+          <div class="bingo-summary" id="bingo-summary" data-reveal></div>
+
+          <div class="bingo-card" id="bingo-card" aria-live="polite" data-reveal>
+            <p>Getting your card ready…</p>
+          </div>
+
+          <div class="bingo-actions" data-reveal>
+            <button class="btn btn--outline" type="button" id="new-card">Get a fresh card 🔄</button>
+            <button class="btn btn--ghost" type="button" id="share-card">Copy my bingo card 📋</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <header class="section__head" data-reveal>
+            <span class="eyebrow">How to play</span>
+            <h2>No pressure, just kindness</h2>
+          </header>
+          <div class="steps">
+            <article class="step" data-reveal>
+              <h3>1. Pick a square</h3>
+              <p>Choose any mission that feels doable today. The middle square is free.</p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>2. Actually do it</h3>
+              <p>It takes seconds. Hold a door, send a thank-you, include someone.</p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>3. Stamp it</h3>
+              <p>Tap the square to mark it done. Five in a row, across or diagonal is bingo.</p>
+            </article>
+            <article class="step" data-reveal>
+              <h3>4. Go again</h3>
+              <p>Grab a fresh card whenever you like. Your stamps stay private on this device.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/app.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/badges.js"></script>
+    <script src="js/daily.js"></script>
+    <script src="js/bingo.js"></script>
+  </body>
+</html>

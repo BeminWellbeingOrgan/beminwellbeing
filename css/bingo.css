@@ -1,0 +1,179 @@
+/* ============================================================
+   Wellbeing Hub — Kindness Bingo styles
+   Loaded after styles.css on bingo.html
+   ============================================================ */
+
+.bingo-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.bingo-stat {
+  min-width: 160px;
+  padding: 16px 22px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.bingo-stat strong {
+  display: block;
+  font-size: 1.55rem;
+  color: var(--primary);
+  line-height: 1.15;
+}
+
+.bingo-stat span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.bingo-card {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 26px);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.bingo-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+  border-bottom: 2px dashed var(--border);
+}
+
+.bingo-banner > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--pink-soft);
+  font-size: 1.6rem;
+}
+
+.bingo-banner strong {
+  display: block;
+  font-size: 1.2rem;
+}
+
+.bingo-banner small {
+  color: var(--muted);
+}
+
+.bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bingo-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 10px 8px;
+  text-align: center;
+  font: inherit;
+  cursor: pointer;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  transition: transform 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.bingo-cell:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+}
+
+.bingo-cell__icon {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.bingo-cell__text {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.bingo-cell.is-done {
+  background: var(--secondary-soft);
+  border-color: var(--secondary);
+}
+
+.bingo-cell.is-done .bingo-cell__icon {
+  color: var(--secondary-dark);
+  font-weight: 800;
+}
+
+.bingo-cell.is-free {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  cursor: default;
+}
+
+.bingo-cheer {
+  text-align: center;
+  font-weight: 700;
+  color: var(--secondary-dark);
+  margin: 18px 0 0;
+}
+
+.bingo-cheer--quiet {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.bingo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+@media (max-width: 760px) {
+  .bingo-grid {
+    gap: 5px;
+  }
+
+  .bingo-cell {
+    min-height: 104px;
+    padding: 7px 4px;
+    gap: 4px;
+  }
+
+  .bingo-cell__icon {
+    font-size: 1.15rem;
+  }
+
+  .bingo-cell__text {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .bingo-cell {
+    min-height: 88px;
+  }
+
+  .bingo-cell__text {
+    font-size: 0.58rem;
+  }
+}

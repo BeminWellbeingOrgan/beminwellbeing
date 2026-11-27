@@ -30,7 +30,15 @@
     { id: "streak-3", name: "Three in a Row", icon: "🔥", desc: "Visited on 3 days in a row", test: function (c) { return !!(c.streak && c.streak.current >= 3); } },
     { id: "daily-doer", name: "Daily Doer", icon: "✅", desc: "Finished all of today's tasks", test: function (c) { return !!(c.daily && c.daily.tasks.length && c.daily.tasks.every(function (t) { return t.done; })); } },
     { id: "all-zones", name: "Explorer", icon: "🗺️", desc: "Tried all four zones", test: function (c) { return c.zones === 4; } },
-    { id: "curious-mind", name: "Curious Mind", icon: "🔍", desc: "Picked 5 or more interests", test: function (c) { return !!(c.profile && c.profile.interests && c.profile.interests.length >= 5); } }
+    { id: "curious-mind", name: "Curious Mind", icon: "🔍", desc: "Picked 5 or more interests", test: function (c) { return !!(c.profile && c.profile.interests && c.profile.interests.length >= 5); } },
+    { id: "emoji-pro", name: "Emoji Expert", icon: "🔤", desc: "Got all 8 emoji guesses right", test: function (c) { return !!(c.games && c.games.emoji && c.games.emoji.best >= 8); } },
+    { id: "word-wizard", name: "Word Wizard", icon: "🔀", desc: "Unscrambled all 8 words", test: function (c) { return !!(c.games && c.games.scramble && c.games.scramble.best >= 8); } },
+    { id: "bingo-first", name: "First Bingo", icon: "💛", desc: "Completed a kindness bingo line", test: function (c) { return !!(c.bingo && c.bingo.lines >= 1); } },
+    { id: "bingo-star", name: "Kindness Streak", icon: "🌟", desc: "Completed 5 bingo lines", test: function (c) { return !!(c.bingo && c.bingo.lines >= 5); } },
+    { id: "gratitude-5", name: "Good-Moment Collector", icon: "✨", desc: "Saved 5 gratitude notes", test: function (c) { return c.gratitude >= 5; } },
+    { id: "mood-3", name: "Checking In", icon: "🌈", desc: "Saved 3 mood check-ins", test: function (c) { return c.mood >= 3; } },
+    { id: "character", name: "Character Created", icon: "🧑‍🎨", desc: "Saved your own character", test: function (c) { return !!c.avatar; } },
+    { id: "leaderboard", name: "On the Board", icon: "🏆", desc: "Published a score to the leaderboard", test: function (c) { return c.published >= 1; } }
   ];
 
   function check() {
@@ -42,6 +50,10 @@
     var strengths = hub.storage.get("strengths", null);
     var hobbies = hub.storage.get("hobbies", null);
     var games = hub.storage.get("games", null);
+    var bingo = hub.storage.get("bingoStats", null);
+    var gratitude = hub.storage.get("gratitude", []);
+    var mood = hub.storage.get("mood", null);
+    var published = hub.storage.get("leaderboardMine", []);
 
     var ctx = {
       profile: hub.profile ? hub.profile.get() : null,
@@ -52,6 +64,11 @@
       strengths: strengths,
       hobbies: hobbies,
       games: games,
+      bingo: bingo,
+      gratitude: Array.isArray(gratitude) ? gratitude.length : 0,
+      mood: mood && mood.entries ? Object.keys(mood.entries).length : 0,
+      avatar: hub.storage.get("avatar", null),
+      published: Array.isArray(published) ? published.length : 0,
       zones: [
         !!(strengths && strengths.top && strengths.top.length),
         !!(hobbies && hobbies.top && hobbies.top.length),
@@ -70,6 +87,7 @@
 
     if (fresh.length) {
       hub.storage.set("badges", earned);
+      document.dispatchEvent(new CustomEvent("wellbeinghub:badges"));
       fresh.slice(0, 2).forEach(function (badge) {
         hub.showToast("Badge unlocked: " + badge.icon + " " + badge.name, "success");
       });

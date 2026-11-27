@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A private daily mood check-in with small ideas that might help, plus a gratitude jar for good moments." />
+    <title>Mood &amp; Gratitude | Wellbeing Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/mood.css" />
+    <link rel="stylesheet" href="css/extras.css" />
+  </head>
+
+  <body data-page="mood">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header" id="site-header"></header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="container page-hero__inner" data-reveal>
+          <div class="page-hero__icon" aria-hidden="true">🌈</div>
+          <span class="eyebrow">Quick &amp; private</span>
+          <h1>Mood &amp; Gratitude</h1>
+          <p>
+            A tiny pause to notice how you feel, one small idea that might help, and
+            a jar to keep the good moments in. Only you can see your entries.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--survey">
+        <div class="container">
+          <div class="mood-layout">
+            <div class="mood-panel" id="mood-panel" data-reveal></div>
+            <aside class="mood-week" id="mood-week" data-reveal></aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <header class="section__head" data-reveal>
+            <span class="eyebrow">The good stuff</span>
+            <h2>My gratitude jar</h2>
+            <p>Drop in a good moment, a lucky break or someone who made you smile. Pick one out when you need it.</p>
+          </header>
+          <div class="jar-layout">
+            <div class="jar-box" id="jar-box" data-reveal></div>
+            <div class="jar-list-box" data-reveal>
+              <div class="jar-form">
+                <label class="sr-only" for="gratitude-input">Add a good moment</label>
+                <input id="gratitude-input" type="text" maxlength="140" placeholder="Something good that happened…" />
+                <button class="btn btn--primary" type="button" id="add-gratitude">Add to jar ✨</button>
+              </div>
+              <div id="gratitude-list" class="gratitude-list" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="callout" data-reveal>
+            <div class="callout__icon" aria-hidden="true">💙</div>
+            <div>
+              <h2>A quick, honest note</h2>
+              <p>
+                This page is a checking-in tool, not a mental health service. If
+                something feels really heavy, talk to a trusted adult — a parent,
+                your form tutor, or the school wellbeing team. Asking for help is a
+                strength.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/app.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/badges.js"></script>
+    <script src="js/daily.js"></script>
+    <script src="js/mood.js"></script>
+  </body>
+</html>

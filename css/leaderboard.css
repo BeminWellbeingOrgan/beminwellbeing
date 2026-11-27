@@ -1,0 +1,261 @@
+/* ============================================================
+   Wellbeing Hub — leaderboard styles
+   Loaded after styles.css on leaderboard.html
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.board-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto 28px;
+  padding: 18px 22px;
+  background: var(--primary-soft);
+  border-radius: var(--radius-lg);
+}
+
+.board-status__icon {
+  font-size: 1.6rem;
+}
+
+.board-status strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.board-status p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.board-main,
+.board-side__card {
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.board-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.board-tab {
+  padding: 9px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.board-tab:hover { border-color: var(--primary); }
+
+.board-tab.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.board-tab small {
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.board-table__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.board-table__head h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.board-table__head span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.board-row.is-mine {
+  background: var(--secondary-soft);
+  outline: 2px solid var(--secondary);
+}
+
+.board-rank {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: #7a5a26;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.board-row:nth-child(1) .board-rank {
+  background: #ffe6a7;
+  color: #6b4c00;
+}
+
+.board-alias {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.board-alias small {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--secondary);
+  color: #fff;
+  font-size: 0.68rem;
+}
+
+.board-row strong { white-space: nowrap; }
+.board-row strong small { color: var(--muted); font-weight: 500; }
+
+.board-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.board-note {
+  margin: 18px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.board-side {
+  display: grid;
+  gap: 18px;
+}
+
+.board-side__card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+
+.board-side__card > p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.alias-form {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+
+.alias-form input {
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+  font: inherit;
+}
+
+.alias-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.publish-intro {
+  margin-bottom: 14px;
+}
+
+.publish-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.publish-row > span { font-size: 1.2rem; }
+
+.publish-row div { flex: 1; min-width: 0; }
+
+.publish-row strong {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.publish-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.publish-row .btn {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+}
+
+#copy-card {
+  margin-top: 16px;
+}
+
+@media (max-width: 880px) {
+  .board-layout {
+    grid-template-columns: 1fr;
+  }
+}

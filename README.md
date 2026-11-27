@@ -16,12 +16,20 @@ Wellbeing CAT/
 ├── good.html           # Feature 3: 15 kind challenges + "Picked for you"
 ├── games.html          # Feature 4: four games + Year 7/8/9 difficulty bar
 ├── progress.html       # Feature 5: dashboard, profile editor, badges, streak
+├── bingo.html          # Kindness Bingo (5 × 5 real-world missions)
+├── mood.html           # Mood check-in + gratitude jar
+├── avatar.html         # CSS-drawn character creator + badge shelf
+├── leaderboard.html    # Private-by-default scoreboard
 ├── css/
 │   ├── styles.css      # Design system: colours, buttons, cards, layout, animations
 │   ├── surveys.css     # Survey screens, options and result cards
 │   ├── games.css       # Game cards, quiz options, memory grid, reaction pad
 │   ├── pages.css       # Challenges and progress dashboard
-│   └── extras.css      # Onboarding, daily tasks, badges, profile card, level bar
+│   ├── extras.css      # Onboarding, daily tasks, badges, profile card, level bar
+│   ├── bingo.css       # Bingo card and mission squares
+│   ├── mood.css        # Mood choices, week strip and gratitude jar
+│   ├── avatar.css      # Character preview and control swatches
+│   └── leaderboard.css # Score tabs, rows and alias form
 ├── js/
 │   ├── app.js          # Shared nav + footer, reveals, toast and storage helpers
 │   ├── profile.js      # One-time entry form + visit streak
@@ -30,7 +38,10 @@ Wellbeing CAT/
 │   ├── survey-engine.js# Shared survey UI, scoring, saving and results
 │   ├── strengths-data.js / hobbies-data.js  # Real questions + result copy
 │   ├── iq-data.js      # Ten IQ questions per year level (7, 8, 9)
+│   ├── mini-data.js    # Emoji Guess, Word Scramble and Would You Rather content
 │   ├── strengths.js / hobbies.js            # Tiny page starters
+│   ├── bingo.js / mood.js / avatar.js       # New activity behaviour
+│   ├── leaderboard.js / leaderboard-config.js # Scoreboard + plug-in backend
 │   └── good.js / games.js / progress.js     # Feature behaviour
 └── README.md           # This file
 ```
@@ -82,7 +93,22 @@ Then visit <http://localhost:8000>.
 | ✅ 7 | Polish wording, responsive layout and DOM-level audit (`test-site.js`, 143 checks) |
 | ✅ 8 | One-time profile, Year 7/8/9 difficulty, daily quests, badges, interest picks, streak counter |
 
-> All five feature pages are **live**. Surveys ask real questions, games are playable and every result is saved locally for the Progress page.
+> All nine feature pages are **live**. Surveys ask real questions, games are playable and every result is saved locally for the Progress page.
+
+---
+
+## Quick &amp; replayable activities (added for real student use)
+
+| Activity | What it does |
+| --- | --- |
+| Seven games | The original four plus **Emoji Guess**, **Word Scramble** and **Would You Rather?** — short, replayable and saved like the others. |
+| Kindness Bingo | A fresh 5 × 5 card of 24 real-world kind missions plus a free centre. Detect rows, columns and diagonals; stamps and total kind acts are saved. |
+| Mood &amp; Gratitude | Five daily mood choices with gentle ideas, a 7-day check-in strip and a private gratitude jar. Includes a clear "not a mental health service" note. |
+| My Character | A CSS-drawn character with skin, hair, eyes, outfit, accessory and background choices. Earned badges appear on the character's shelf. |
+| Leaderboard | **Private demo mode by default.** Publish an alias + one score. Can be switched to a shared class board by configuring `js/leaderboard-config.js`. |
+| More badges | Nine new achievements for the new games, bingo lines, gratitude, check-ins, character and published scores. |
+
+Everything remains static, account-free and local-first. See **DEPLOYMENT.md** before putting it on the school website.
 
 ---
 

@@ -18,7 +18,10 @@
     iq: { name: "IQ Challenge", unit: "/ 10 right" },
     memory: { name: "Memory Match", unit: "moves" },
     maths: { name: "Quick Maths", unit: "/ 10 right" },
-    reaction: { name: "Reaction Rush", unit: "ms average" }
+    reaction: { name: "Reaction Rush", unit: "ms average" },
+    emoji: { name: "Emoji Guess", unit: "/ 8 right" },
+    scramble: { name: "Word Scramble", unit: "/ 8 right" },
+    wyr: { name: "Would You Rather?", unit: "rounds played" }
   };
 
   function read() {
@@ -171,7 +174,39 @@
       "Today's quests",
       "📅",
       body,
-      '<a class="btn btn--outline" href="index.html#daily-section">Go to today's tasks</a>'
+      "<a class=\"btn btn--outline\" href=\"index.html#daily-section\">Go to today's tasks</a>"
+    );
+  }
+
+  function extraZonesSection() {
+    var bingo = hub.storage.get("bingoStats", {}) || {};
+    var gratitude = hub.storage.get("gratitude", []);
+    var mood = hub.storage.get("mood", null);
+    var avatar = hub.storage.get("avatar", null);
+    var published = hub.storage.get("leaderboardMine", []);
+
+    var items = [
+      { icon: "💛", name: "Kindness Bingo", detail: (bingo.lines || 0) + " bingo lines · " + (bingo.doneTotal || 0) + " kind acts" },
+      { icon: "🌈", name: "Mood check-ins", detail: mood && mood.entries ? Object.keys(mood.entries).length + " days checked in" : "Not tried yet" },
+      { icon: "✨", name: "Gratitude jar", detail: (Array.isArray(gratitude) ? gratitude.length : 0) + " good moments saved" },
+      { icon: "🧑‍🎨", name: "My Character", detail: avatar ? "Character saved" : "Not created yet" },
+      { icon: "🏆", name: "Leaderboard", detail: (Array.isArray(published) ? published.length : 0) + " scores published" }
+    ];
+
+    var body =
+      '<ul class="recent-list">' +
+      items
+        .map(function (item) {
+          return "<li>" + item.icon + " <strong>" + esc(item.name) + "</strong><span> · " + esc(item.detail) + "</span></li>";
+        })
+        .join("") +
+      "</ul>";
+
+    return sectionShell(
+      "More ways to play",
+      "🎲",
+      body,
+      '<a class="btn btn--outline" href="index.html#more-to-play">See all activities</a>'
     );
   }
 
@@ -333,6 +368,7 @@
         gamesBody,
         '<a class="btn btn--outline" href="games.html">Play a game</a>'
       ) +
+      extraZonesSection() +
       "</div>";
 
     var encouragement =
