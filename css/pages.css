@@ -87,7 +87,7 @@
 
 .personal-tip p {
   margin: 2px 0 0;
-  color: #7a5a26;
+  color: var(--accent-text);
   font-size: 0.9rem;
 }
 
@@ -213,7 +213,7 @@
 
 .challenge-card__tags span + span {
   background: var(--accent-soft);
-  color: #7a5a26;
+  color: var(--accent-text);
 }
 
 .challenge-card__steps {
@@ -467,9 +467,9 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 24px 28px;
-  border: 2px dashed #a84b60;
+  border: 2px dashed var(--danger);
   border-radius: var(--radius-lg);
-  background: #f8f1f3;
+  background: var(--pink-soft);
 }
 
 .danger-zone h3 {
@@ -484,12 +484,12 @@
 }
 
 .danger-zone .btn {
-  border-color: #a84b60;
-  color: #a84b60;
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .danger-zone .btn:hover {
-  background: #f8f1f3;
+  background: rgba(171, 6, 52, 0.1);
 }
 
 /* ---------- Responsive ---------- */

@@ -20,9 +20,12 @@ Wellbeing CAT/
 ├── mood.html           # Mood check-in + gratitude jar
 ├── avatar.html         # CSS-drawn character creator + badge shelf
 ├── leaderboard.html    # Private-by-default scoreboard
+├── assets/
+│   ├── bemin-logo.png       # Official Bemin Secondary College logo (header + footer)
+│   └── bemin-favicon.png    # Official Bemin mark, resized for browser tabs
 ├── css/
-│   ├── styles.css      # Core tokens: dark palette, typography, layout, components
-│   ├── pro.css         # Final skin loaded on every page: dark theme, icons, polish
+│   ├── styles.css      # Core tokens: light Bemin palette, typography, layout, components
+│   ├── pro.css         # Final skin loaded on every page: minimal light theme, icons, polish
 │   ├── surveys.css     # Survey screens, options and result cards
 │   ├── games.css       # Game cards, quiz, memory, Tic Tac Toe, Snake, Sequence
 │   ├── pages.css       # Challenges and progress dashboard
@@ -118,12 +121,14 @@ Everything remains static, account-free and local-first. See **DEPLOYMENT.md** b
 
 Defined at the top of `css/styles.css` in `:root`, with final overrides in `css/pro.css`:
 
-- **Near-black background** `#090c11` with surfaces at `#11161f` / `#0d121a`
-- **Electric lime** `#b8f24d` — main actions, highlights and focused states
-- **Secondary teal** `#4ad9c4`, **accent orange** `#ffb166`, **pink** `#f472b6`, **blue** `#6aa8ff`
-- **Sharp corners** via `--radius-sm` (5px), `--radius` (8px), `--radius-lg` (12px)
-- **Depth** via subtle border + dark shadows; decorative emoji are replaced by numbered chips and line icons
+- **Light surfaces** `#ffffff` / `#f6faf9` with navy text `#10284b`
+- **Bemin green** `#2a7c6f` — main actions, links, highlights and focused states
+- **Bemin blue** `#005394`, **gold** `#f6b319`, **red** `#ab0634` — supporting accents
+- **Soft corners** via `--radius-sm` (6px), `--radius` (8px), `--radius-lg` (12px)
+- **Minimal depth** via thin borders and light shadows; decorative emoji are replaced by numbered chips
 - **Fonts** Space Grotesk for headings, Inter for body copy, IBM Plex Mono for labels
+
+Palette and logo come from [Bemin Secondary College](https://www.beminsc.vic.edu.au/) (site palette and official horizontal logo / favicon). The logo is shown beside the hub name in the shared header and footer rendered by `js/app.js`.
 
 Reusable classes you can use on any new page:
 

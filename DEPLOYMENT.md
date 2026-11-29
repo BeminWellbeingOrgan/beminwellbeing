@@ -55,7 +55,7 @@ A few quick edits before launch:
 | Page titles / descriptions | the `<title>` and `<meta name="description">` tags in each `.html` file |
 | "Year 7–9 Passion Project" label | `index.html` hero eyebrow and `js/app.js` footer text |
 | "Made with care" footer line | `js/app.js` → `footer__bottom` |
-| School logo | add an image inside `.brand` in `js/app.js` and give the navbar a little extra height in `css/styles.css` |
+| School logo | already included: `assets/bemin-logo.png` is rendered in `.brand` by `js/app.js`; swap the file to use a different logo |
 
 If the school blocks Google Fonts, the pages still work — they fall back to
 system fonts. You can remove the three font `<link>` tags in each HTML file.

@@ -79,16 +79,24 @@
     }, []);
   }
 
+  // Shared brand lockup: official Bemin logo + the hub name.
+  function brandHTML() {
+    return (
+      '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
+      '<img class="brand__logo" src="assets/bemin-logo.png" alt="" width="104" height="35">' +
+      '<span class="brand__divider" aria-hidden="true"></span>' +
+      '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
+      "</a>"
+    );
+  }
+
   function renderHeader() {
     var mount = document.getElementById("site-header");
     if (!mount) return;
 
     mount.innerHTML =
       '<nav class="nav container" aria-label="Main navigation">' +
-      '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
-      '<span class="brand__mark" aria-hidden="true">WB</span>' +
-      '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
-      "</a>" +
+      brandHTML() +
       '<button class="nav__toggle" id="navToggle" type="button" ' +
       'aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">' +
       "<span></span><span></span><span></span>" +
@@ -106,10 +114,7 @@
     mount.innerHTML =
       '<div class="container footer__grid">' +
       "<div>" +
-      '<a class="brand" href="index.html" aria-label="Wellbeing Hub home">' +
-      '<span class="brand__mark" aria-hidden="true">WB</span>' +
-      '<span class="brand__text">Wellbeing<span>Hub</span></span>' +
-      "</a>" +
+      brandHTML() +
       "<p>A friendly space for Year 7–9 students to discover strengths, try new hobbies and do a little more good each day.</p>" +
       "</div>" +
       "<div>" +
