@@ -158,6 +158,25 @@ Netlify, etc.) and the API runs on a different Render URL, set all three URLs in
 the sign-in cookie will not be sent; hosting the site and API on the same
 service is simpler and recommended.
 
+### If the site is on GitHub Pages right now
+
+GitHub Pages cannot run `server.js`. Pushing code updates the pages, but
+`/api/me`, `/api/leaderboard` and `/api/scores` return 404, so accounts will not
+work until an API server is added:
+
+1. Deploy `server.js` as a **Web Service** (Render or any Node host) with a
+   persistent `DATA_DIR`, as described above. Give it an HTTPS URL.
+2. In `js/leaderboard-config.js`, set all three endpoints to that URL, e.g.
+   `https://wellbeing-api.onrender.com/api/scores`,
+   `https://wellbeing-api.onrender.com/api/leaderboard` and
+   `https://wellbeing-api.onrender.com/api/me`, then push.
+3. Both the GitHub Pages site and the API must be `https://`. The server now
+   sends `SameSite=None; Secure` cookies when the request comes from another
+   domain, so sign-in works cross-domain.
+4. Better long-term: move the custom domain from GitHub Pages to the Web Service
+   so pages and API share one origin, then leave the config endpoints as
+   `/api/...`.
+
 ---
 
 ## 4. Safeguarding checklist before you go live

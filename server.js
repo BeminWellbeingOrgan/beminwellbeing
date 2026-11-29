@@ -252,24 +252,34 @@ function createSession(user) {
   return payload + "." + signature;
 }
 
-function sendSession(res, token) {
-  res.setHeader("Set-Cookie", [
-    COOKIE_NAME + "=" + token,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    "Max-Age=" + Math.floor(SESSION_MAX_AGE / 1000)
-  ].join("; "));
+// GitHub Pages can serve the HTML while the API lives on another domain.
+// In that case the cookie must be SameSite=None; Secure to be sent at all.
+function isCrossSite(req) {
+  const origin = req.headers.origin;
+  if (!origin) return false;
+  try {
+    return new URL(origin).host.toLowerCase() !== String(req.headers.host || "").toLowerCase();
+  } catch (error) {
+    return false;
+  }
 }
 
-function clearSession(res) {
-  res.setHeader("Set-Cookie", [
-    COOKIE_NAME + "=",
+function cookieFlags(crossSite) {
+  return [
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
-    "Max-Age=0"
-  ].join("; "));
+    crossSite ? "SameSite=None" : "SameSite=Lax",
+    crossSite ? "Secure" : null,
+    "Max-Age=" + Math.floor(SESSION_MAX_AGE / 1000)
+  ].filter(Boolean).join("; ");
+}
+
+function sendSession(res, token, crossSite) {
+  res.setHeader("Set-Cookie", COOKIE_NAME + "=" + token + "; " + cookieFlags(crossSite));
+}
+
+function clearSession(res, crossSite) {
+  res.setHeader("Set-Cookie", COOKIE_NAME + "=; " + cookieFlags(crossSite).replace(/Max-Age=\d+/, "Max-Age=0"));
 }
 
 function currentUser(req) {
@@ -545,7 +555,7 @@ function handleAuth(req, res, pathname) {
   }
 
   if (pathname === "/api/logout") {
-    clearSession(res);
+    clearSession(res, isCrossSite(req));
     sendJSON(res, 200, { ok: true });
     return;
   }
@@ -595,7 +605,7 @@ function handleAuth(req, res, pathname) {
         const users = readUsers();
         users.push(created);
         writeUsers(users);
-        sendSession(res, createSession(created));
+        sendSession(res, createSession(created), isCrossSite(req));
         sendJSON(res, 200, { ok: true, user: publicUser(created) });
         return;
       }
@@ -606,7 +616,7 @@ function handleAuth(req, res, pathname) {
         return;
       }
       const joined = ensureJoined(found);
-      sendSession(res, createSession(joined));
+      sendSession(res, createSession(joined), isCrossSite(req));
       sendJSON(res, 200, { ok: true, user: publicUser(joined) });
     } catch (storageError) {
       sendJSON(res, 500, { error: "Could not save account" });

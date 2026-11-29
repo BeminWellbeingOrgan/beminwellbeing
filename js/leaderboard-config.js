@@ -5,12 +5,11 @@
    and no demo rows: every account that signs up is added automatically
    and the board is ranked by total points across all activities.
 
-   If the site is hosted separately from the server, replace the
-   endpoints with the full HTTPS URL of the same server:
-     "https://your-server.example/api/scores"
-     "https://your-server.example/api/leaderboard"
-     "https://your-server.example/api/me"
-   Keep both on the same server so the sign-in cookie is sent.
+   If the pages are on GitHub Pages / a static host and the API runs
+   elsewhere, replace ALL THREE endpoints with the full HTTPS URL of
+   that server, e.g. "https://api.example.com/api/scores". Both must
+   be HTTPS — GitHub Pages is HTTP-insecure otherwise and the sign-in
+   cookie will not be sent. Same-origin hosting is simpler.
    ============================================================ */
 
 window.WellbeingHubLeaderboardConfig = {
