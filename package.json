@@ -1,0 +1,12 @@
+{
+  "name": "wellbeing-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wellbeing Hub site with a global, alias-only leaderboard",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

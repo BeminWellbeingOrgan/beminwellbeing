@@ -2,7 +2,7 @@
 
 A friendly, interactive website for a **Year 7–9 Wellbeing Passion Project** on the topic **Personal Strengths**, with one-time setup, level-based difficulty, daily quests, badges and streaks.
 
-Built as a simple static site: **HTML + CSS + JavaScript only**. No installs, no build step, no accounts. It works from a folder and can be hosted for free on GitHub Pages, Netlify or similar.
+Built as HTML + CSS + JavaScript with one tiny **zero-dependency Node server** for the shared leaderboard. No build step, no installs, no accounts. The pages can be hosted for free on GitHub Pages, Netlify or similar; run the included server to turn on the global board.
 
 ---
 
@@ -19,7 +19,10 @@ Wellbeing CAT/
 ├── bingo.html          # Kindness Bingo (5 × 5 real-world missions)
 ├── mood.html           # Mood check-in + gratitude jar
 ├── avatar.html         # CSS-drawn character creator + badge shelf
-├── leaderboard.html    # Private-by-default scoreboard
+├── leaderboard.html    # Global, alias-only scoreboard
+├── server.js           # Zero-dependency static server + /api/scores
+├── package.json        # `npm start` shortcut for the server
+├── data/               # Created at runtime: scores.json (global board)
 ├── assets/
 │   ├── bemin-logo.png       # Official Bemin Secondary College logo (header + footer)
 │   └── bemin-favicon.png    # Official Bemin mark, resized for browser tabs
@@ -67,6 +70,8 @@ python3 -m http.server 8000
 
 Then visit <http://localhost:8000>.
 
+**Global leaderboard:** run `node server.js` (or `npm start`) and visit <http://localhost:3000/leaderboard.html>. Anyone who can reach your server can publish and see scores — no sign-in required. See **DEPLOYMENT.md** for hosting.
+
 ---
 
 ## What works now
@@ -81,7 +86,8 @@ Then visit <http://localhost:8000>.
 | Journey | A 12-step path across the whole hub. One survey now moves you about 8% instead of 25%. |
 | Badges | 34 achievements unlock quietly after surveys, games, challenges, daily quests, streaks and bingo. Shown on **My Progress**. |
 | Streak | Visit streak counts consecutive days and is shown on the homepage and dashboard. |
-| Privacy | Everything lives in this browser under `wellbeingHub:` keys. **Clear my data** removes all of it, including the profile, and asks the setup questions again. |
+| Privacy | Everything except published leaderboard scores lives in this browser under `wellbeingHub:` keys. **Clear my data** removes all of it, including the profile, and asks the setup questions again. |
+| Global leaderboard | Publish an alias + best score; anyone, anywhere can see and join without an account. If the API is offline, the board falls back to private on-device scores. |
 
 ---
 
@@ -110,10 +116,10 @@ Then visit <http://localhost:8000>.
 | Kindness Bingo | A fresh 5 × 5 card of 24 real-world kind missions plus a free centre. Detect rows, columns and diagonals; stamps and total kind acts are saved. |
 | Mood &amp; Gratitude | Five daily mood choices with gentle ideas, a 7-day check-in strip and a private gratitude jar. Includes a clear "not a mental health service" note. |
 | My Character | A CSS-drawn character with skin, hair, eyes, outfit, accessory and background choices. Earned badges appear on the character's shelf. |
-| Leaderboard | **Private demo mode by default.** Publish an alias + one score. Can be switched to a shared class board by configuring `js/leaderboard-config.js`. |
+| Leaderboard | **Global shared board by default.** Publish an alias + one score; anyone, anywhere can see it. Falls back to a private on-device board if the API is unavailable. Set `enabled: false` in `js/leaderboard-config.js` to opt out. |
 | More badges | More achievements for the new games, bingo lines, gratitude, check-ins, character and published scores. The journey now has 12 steps. |
 
-Everything remains static, account-free and local-first. See **DEPLOYMENT.md** before putting it on the school website.
+Everything is account-free and local-first, apart from the alias + score pairs published to the global board. See **DEPLOYMENT.md** before putting it on the school website.
 
 ---
 
@@ -142,7 +148,7 @@ Reusable classes you can use on any new page:
 
 ## Privacy promise
 
-The setup screen asks for a first name, age, year level and interests. These are stored only in the browser's `localStorage`, with keys prefixed `wellbeingHub:` via `WellbeingHub.storage`. Nothing is sent anywhere and there are no accounts or emails. The **Clear my data** button on the Progress page deletes every saved value (including the profile) and cannot be undone.
+The setup screen asks for a first name, age, year level and interests. These are stored only in the browser's `localStorage`, with keys prefixed `wellbeingHub:` via `WellbeingHub.storage`. Nothing from the setup screen or surveys is sent anywhere, and there are no accounts or emails. The only data sent to a server is an alias + activity + score if a student chooses to publish to the global leaderboard. The **Clear my data** button on the Progress page deletes every saved value (including the profile) and cannot be undone.
 
 ---
 

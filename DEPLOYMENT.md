@@ -1,7 +1,8 @@
 # Putting Wellbeing Hub on the school website
 
-Good news: this is a plain static site (HTML + CSS + JavaScript). No build step,
-no installs, no accounts. It works from any web server.
+Good news: the pages are plain static HTML + CSS + JavaScript. One tiny,
+zero-dependency Node server (`server.js`) powers the shared leaderboard. No build
+step, no installs, no accounts. It works from any web server.
 
 ---
 
@@ -62,52 +63,54 @@ system fonts. You can remove the three font `<link>` tags in each HTML file.
 
 ---
 
-## 3. Leaderboard: private or shared?
+## 3. Leaderboard: global and account-free
 
-### Default — private demo (safe to launch with)
+The leaderboard is **on by default** and shared worldwide: anyone who opens the
+site can publish an alias + score and see everyone else's scores. No sign-in,
+no names, no personal details. The board starts empty — real players fill it.
 
-`js/leaderboard-config.js` has `enabled: false`. That means:
+### How it works
 
-- students publish an alias + score;
-- entries are stored only in that browser under `wellbeingHub:leaderboardMine`;
-- the board also shows clearly labelled demo scores so the page is not empty;
-- nothing is sent anywhere.
+1. `js/leaderboard-config.js` has `enabled: true` and `endpoint: "/api/scores"`.
+2. `server.js` serves the site and that endpoint. Start it with `node server.js`
+   (or `npm start`), optionally setting `PORT`. Scores are saved to
+   `data/scores.json` on the server, created on first publish.
+3. The server accepts only alias (1–20 characters), activity (a fixed list),
+   score (a finite number between 0 and 1,000,000) and time. It allows 20
+   publishes per minute per IP. It never asks for a name, age, year group or
+   survey answer.
+4. If the endpoint cannot be reached, the page quietly switches to a private
+   on-device board — students never get an error page.
 
-### Turning on a real shared class board
+### Hosting options
 
-Only do this after the school has approved where scores will be stored.
+- **Everything on one server (easiest for a global board):** upload the whole
+  folder to a host that runs Node with a persistent disk for `data/scores.json`
+  (a VPS, or a platform with a persistent volume). Set `PORT` if the host asks
+  for it. The site and API share an origin, so nothing else needs editing.
+- **Pages kept static (GitHub Pages / Netlify) + API elsewhere:** deploy
+  `server.js` separately, then set `endpoint` in `js/leaderboard-config.js` to
+  the full HTTPS URL, e.g. `"https://your-server.example/api/scores"`.
+  Cross-origin requests are allowed. Use HTTPS for both — browsers block HTTP
+  APIs from HTTPS pages.
+- **No shared board at all:** set `enabled: false`. Scores stay in that browser.
 
-1. Ask IT for a small JSON endpoint over HTTPS that accepts:
+### Keeping it kind
 
-   **GET** `https://your-endpoint/scores` → returns either an array or `{ "rows": [...] }`:
+- Check `data/scores.json` occasionally and delete rows with unkind aliases;
+  the board reloads from the file on every visit.
+- Back up that file if you want to keep scores across server rebuilds.
+- Remind students to use nicknames, never real names.
 
-   ```json
-   [
-     { "alias": "Brave Otter", "activity": "iq", "score": 9, "at": "2026-11-27T10:30:00.000Z" }
-   ]
-   ```
+If you already have your own JSON API, point `endpoint` at it. It should answer
+GET with an array (or `{ "rows": [...] }`) and accept the same POST format:
 
-   **POST** `https://your-endpoint/scores` with:
+```json
+{ "alias": "Brave Otter", "activity": "emoji", "score": 8, "at": "2026-11-27T10:30:00.000Z", "clientId": "optional-client-id" }
+```
 
-   ```json
-   { "alias": "Brave Otter", "activity": "emoji", "score": 8, "at": "2026-11-27T10:30:00.000Z" }
-   ```
-
-   It should reply `200 OK` with `{"ok": true}` (or the updated rows).
-
-2. In `js/leaderboard-config.js` set:
-
-   ```js
-   enabled: true,
-   endpoint: "https://your-endpoint/scores"
-   ```
-
-3. IT should validate the three fields, cap alias length at 20 characters,
-   reject nonsense scores, and provide a way for staff to remove unkind aliases.
-   **Do not store names, year groups, survey answers or free-text notes.**
-
-If the endpoint is unreachable, the page still works: it shows the student's own
-local scores and a friendly warning instead of breaking.
+`clientId` is optional: echoing it back in the stored rows lets the page avoid
+showing a published score twice.
 
 ---
 
@@ -116,8 +119,8 @@ local scores and a friendly warning instead of breaking.
 - [ ] School leadership has seen the site and approved the wording.
 - [ ] The "not a mental health service" note on `mood.html` is kept.
 - [ ] The leaderboard says "use a nickname, not your real name".
-- [ ] Staff know who can moderate leaderboard aliases (if shared mode is on).
-- [ ] Privacy wording is accurate: only `localStorage` keys prefixed `wellbeingHub:` are used.
+- [ ] Staff know who can moderate leaderboard aliases in `data/scores.json`.
+- [ ] Privacy wording is accurate: only `wellbeingHub:` localStorage keys on device, plus alias + activity + score on the leaderboard server.
 - [ ] The **Clear my data** button on `progress.html` has been tested.
 - [ ] Tested on a school laptop, a phone and the school's browser settings.
 - [ ] Checked that links open correctly when embedded (add `target="_blank"` to the outer school link if needed).
@@ -135,7 +138,7 @@ Tick through these in the browser:
 4. Bingo: stamp a square, get a line, refresh — stamp survives.
 5. Mood: save a check-in and a gratitude note, refresh — both survive.
 6. Avatar: change options, save, refresh — look survives and badge shelf updates.
-7. Leaderboard: publish a score; switch between activity tabs.
+7. Leaderboard: publish a score from two different browsers/devices; both appear for everyone. Switch between activity tabs.
 8. Progress page shows all of the above and **Clear my data** resets everything.
 
-Nothing is sent to a server unless you explicitly enable the shared leaderboard.
+Only published alias + score pairs are sent to the leaderboard server. Everything else stays on the device.

@@ -1,7 +1,8 @@
 /* ============================================================
    Wellbeing Hub — leaderboard
-   Private by default: alias + activity + score only.
-   A shared board can be enabled in leaderboard-config.js.
+   Global by default: alias + activity + score only.
+   Anyone, anywhere can join without an account. Set enabled: false
+   in leaderboard-config.js to keep scores on this device instead.
    ============================================================ */
 
 (function () {
@@ -99,7 +100,17 @@
 
   function allRows() {
     var demo = config.enabled ? remoteRows : (config.demoRows || []);
-    return demo.concat(mine());
+    var local = mine();
+    var localIds = {};
+    local.forEach(function (row) {
+      if (row.id) localIds[row.id] = true;
+    });
+    // A published score comes back from the server too — keep only the local
+    // copy so it is not listed twice on the board.
+    var remote = demo.filter(function (row) {
+      return !row.clientId || !localIds[row.clientId];
+    });
+    return remote.concat(local);
   }
 
   function renderStatus() {
@@ -108,15 +119,15 @@
       '<div class="board-status__icon" aria-hidden="true">' +
       (shared ? "🌐" : "🔒") +
       "</div><div><strong>" +
-      (shared ? "Shared class board is on" : "Demo board — private mode") +
+      (shared ? "Live global board — anyone can join" : "Private board — just you") +
       "</strong><p>" +
       (shared
         ? remoteError
-          ? "Could not reach the shared board right now (" +
+          ? "Could not reach the global board right now (" +
             esc(remoteError) +
             "). Your own published scores are still shown below."
-          : "Scores you publish are sent to the school's board. Only an alias, an activity and a score are stored."
-        : "Scores stay on this device. The school can switch on a shared class board later — nothing you do here will be lost.") +
+          : "Pick an alias and publish a score — it appears for everyone, wherever they are. No sign-in needed. Only an alias, an activity and a score are stored."
+        : "Only your own scores appear here for now. They stay on this device — the school can switch on the global board later, and nothing you do here will be lost.") +
       "</p></div>";
   }
 
@@ -186,7 +197,11 @@
             })
             .join("") +
           "</ol>"
-        : '<p class="board-empty">No scores here yet. Be the first to publish one!</p>') +
+        : '<p class="board-empty">No scores here yet. ' +
+          (config.enabled
+            ? "Be the first in the world to publish one!"
+            : "Be the first to publish one!") +
+          "</p>") +
       '<p class="board-note">Only aliases and scores appear here. No names, year groups or survey answers.</p>';
   }
 
@@ -273,7 +288,7 @@
       renderAll();
       hub.showToast(
         shared
-          ? "Score published to the class board! 🏆"
+          ? "Score published to the global board! 🌍🏆"
           : "Score added to your private board! 🏆",
         "success"
       );
@@ -287,7 +302,8 @@
           alias: entry.alias,
           activity: entry.activity,
           score: entry.score,
-          at: entry.at
+          at: entry.at,
+          clientId: entry.id
         })
       })
         .then(function (response) {
@@ -297,7 +313,7 @@
         .catch(function () {
           remoteError = "publish failed";
           finish(false);
-          hub.showToast("Shared board unavailable — saved locally instead.", "info");
+          hub.showToast("Global board unavailable — saved locally instead.", "info");
         });
     } else {
       finish(false);
