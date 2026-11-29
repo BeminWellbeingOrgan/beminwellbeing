@@ -104,6 +104,7 @@
       '<ul class="nav__list" id="primaryNav">' +
       navLinksHTML() +
       "</ul>" +
+      '<div class="nav__auth" id="auth-slot"></div>' +
       "</nav>";
   }
 

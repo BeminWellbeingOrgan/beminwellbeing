@@ -1,8 +1,8 @@
 # Putting Wellbeing Hub on the school website
 
 Good news: the pages are plain static HTML + CSS + JavaScript. One tiny,
-zero-dependency Node server (`server.js`) powers the shared leaderboard. No build
-step, no installs, no accounts. It works from any web server.
+zero-dependency Node server (`server.js`) powers accounts and the shared
+leaderboard. No build step, no installs. It works from any web server.
 
 ---
 
@@ -63,54 +63,100 @@ system fonts. You can remove the three font `<link>` tags in each HTML file.
 
 ---
 
-## 3. Leaderboard: global and account-free
+## 3. Leaderboard: real accounts only
 
-The leaderboard is **on by default** and shared worldwide: anyone who opens the
-site can publish an alias + score and see everyone else's scores. No sign-in,
-no names, no personal details. The board starts empty — real players fill it.
+The leaderboard is shared worldwide and shows **only real accounts**. There are
+no demo rows, bots, aliases or anonymous scores. Signing up puts a username on
+the board immediately; best scores from all 13 activities sync automatically
+and one total ranking is shown to everyone.
 
 ### How it works
 
-1. `js/leaderboard-config.js` has `enabled: true` and `endpoint: "/api/scores"`.
-2. `server.js` serves the site and that endpoint. Start it with `node server.js`
-   (or `npm start`), optionally setting `PORT`. Scores are saved to
-   `data/scores.json` on the server, created on first publish.
-3. The server accepts only alias (1–20 characters), activity (a fixed list),
-   score (a finite number between 0 and 1,000,000) and time. It allows 20
-   publishes per minute per IP. It never asks for a name, age, year group or
-   survey answer.
-4. If the endpoint cannot be reached, the page quietly switches to a private
-   on-device board — students never get an error page.
+1. `js/leaderboard-config.js` points at `/api/leaderboard`, `/api/scores` and
+   `/api/me` on the same server.
+2. `server.js` serves the site and those endpoints. Start it with `node server.js`
+   (or `npm start`), optionally setting `PORT`.
+3. Accounts are stored in `data/users.json` (username, salted password hash and
+   join time). Best scores are stored in `data/scores.json`, keyed by account.
+   A secret in `data/session-secret.json` signs the sign-in cookie.
+4. The API accepts a username (2–20 characters, letters/numbers/space/._-), a
+   password (4–100 characters), an activity from the fixed list and a finite
+   score between 0 and 1,000,000. Old demo names such as "Brave Otter" are
+   rejected. Auth is limited to 10 attempts/minute/IP; scores to 20/minute/IP.
+   No real name, age, year group or survey answer is stored.
+5. Only the best result per account per activity is kept. Points from all
+   activities are added for the board (Reaction Rush converts a fast time into
+   points). A score that is not an improvement is ignored.
+6. If the API cannot be reached, the board shows an error message; local game
+   scores still stay on the device and sync on the next successful visit.
 
 ### Hosting options
 
-- **Everything on one server (easiest for a global board):** upload the whole
-  folder to a host that runs Node with a persistent disk for `data/scores.json`
-  (a VPS, or a platform with a persistent volume). Set `PORT` if the host asks
-  for it. The site and API share an origin, so nothing else needs editing.
+- **Everything on one server (recommended):** upload the whole folder to a host
+  that runs Node with a persistent disk for the `data/` folder (a VPS, or a
+  platform with a persistent volume). Set `PORT` if the host asks for it. The
+  site and API share an origin, so nothing else needs editing. Use HTTPS so the
+  sign-in cookie is secure.
 - **Pages kept static (GitHub Pages / Netlify) + API elsewhere:** deploy
-  `server.js` separately, then set `endpoint` in `js/leaderboard-config.js` to
-  the full HTTPS URL, e.g. `"https://your-server.example/api/scores"`.
-  Cross-origin requests are allowed. Use HTTPS for both — browsers block HTTP
-  APIs from HTTPS pages.
-- **No shared board at all:** set `enabled: false`. Scores stay in that browser.
+  `server.js` separately and set all three endpoints in
+  `js/leaderboard-config.js` to the full HTTPS URL of that server, e.g.
+  `"https://your-server.example/api/leaderboard"`. Keep them on the same host
+  as `/api/register`, `/api/login`, `/api/logout`, `/api/me` and `/api/scores`.
+  Both sites must be HTTPS for the cookie to be sent cross-site.
+- **No shared board at all:** host the static pages without running `server.js`.
+  Games and local progress still work; the board cannot load.
 
 ### Keeping it kind
 
-- Check `data/scores.json` occasionally and delete rows with unkind aliases;
-  the board reloads from the file on every visit.
-- Back up that file if you want to keep scores across server rebuilds.
-- Remind students to use nicknames, never real names.
+- Check `data/users.json` and `data/scores.json` occasionally and remove
+  accounts or scores that break the rules; the board reloads from those files.
+- Back up the whole `data/` folder if you want to keep accounts and scores
+  across server rebuilds. Keep `session-secret.json` if you want people to stay
+  signed in after a restart; delete it to sign everyone out.
+- Remind students that their username is public on the board, so do not use a
+  real name.
 
-If you already have your own JSON API, point `endpoint` at it. It should answer
-GET with an array (or `{ "rows": [...] }`) and accept the same POST format:
+### API shape (if you build your own backend)
 
-```json
-{ "alias": "Brave Otter", "activity": "emoji", "score": 8, "at": "2026-11-27T10:30:00.000Z", "clientId": "optional-client-id" }
-```
+- `POST /api/register` and `POST /api/login` take
+  `{ "username": "AlexG", "password": "..." }` and return
+  `{ "ok": true, "user": { "id": "...", "username": "AlexG", "joinedAt": "..." } }`
+  with a session cookie.
+- `GET /api/me` returns `{ "user": ... }` or `{ "user": null }`.
+- `POST /api/logout` clears the cookie.
+- `GET /api/leaderboard` returns
+  `{ "rows": [{ "userId": "...", "username": "AlexG", "total": 42, "activities": 3, "best": { "iq": 9 } }], "me": "..."|null }`.
+  Sort `rows` by `total` descending; only include joined accounts.
+- `POST /api/scores` (signed in only) takes
+  `{ "activity": "emoji", "score": 8, "at": "2026-11-27T10:30:00.000Z" }`
+  and stores the best score for that account and activity.
 
-`clientId` is optional: echoing it back in the stored rows lets the page avoid
-showing a published score twice.
+### If a friend already put it on Render with a custom domain
+
+Changes only go live when they are pushed to the GitHub repo that Render
+deploys. Also, the old static-file setup cannot run accounts: Render must run
+`server.js` as a **Web Service**, not a Static Site.
+
+1. Push these changes to that repo's `main` branch. Render auto-deploys.
+2. In Render → the service → **Settings**:
+   - Runtime: **Node**
+   - Build command: `npm install` (there are no packages, but this is harmless)
+   - Start command: `npm start`
+   - It already sets `PORT`; `server.js` uses it automatically.
+3. Add a **Persistent Disk** mounted at `/data`, and add environment variable
+   `DATA_DIR=/data`. Without a persistent disk, every deploy or free-tier
+   restart wipes `users.json`, `scores.json` and the session secret, so
+   accounts and scores disappear. (Persistent disks require a paid Render plan.)
+4. Keep the friend's custom domain on this Web Service (Render → **Custom
+   Domains**), and make sure it is `https://`.
+5. Test `https://their-domain/leaderboard.html`: sign up, then play a game and
+   check the score appears without pressing publish.
+
+If the domain currently serves a **Static Site** elsewhere (GitHub Pages,
+Netlify, etc.) and the API runs on a different Render URL, set all three URLs in
+`js/leaderboard-config.js` to the Render HTTPS URL. Both pages must be HTTPS or
+the sign-in cookie will not be sent; hosting the site and API on the same
+service is simpler and recommended.
 
 ---
 
@@ -118,9 +164,9 @@ showing a published score twice.
 
 - [ ] School leadership has seen the site and approved the wording.
 - [ ] The "not a mental health service" note on `mood.html` is kept.
-- [ ] The leaderboard says "use a nickname, not your real name".
-- [ ] Staff know who can moderate leaderboard aliases in `data/scores.json`.
-- [ ] Privacy wording is accurate: only `wellbeingHub:` localStorage keys on device, plus alias + activity + score on the leaderboard server.
+- [ ] The leaderboard explains that the username is public and real names should not be used.
+- [ ] Staff know who can moderate accounts in `data/users.json` and scores in `data/scores.json`.
+- [ ] Privacy wording is accurate: only `wellbeingHub:` localStorage keys on device, plus username, password hash and best scores on the server.
 - [ ] The **Clear my data** button on `progress.html` has been tested.
 - [ ] Tested on a school laptop, a phone and the school's browser settings.
 - [ ] Checked that links open correctly when embedded (add `target="_blank"` to the outer school link if needed).
@@ -138,7 +184,7 @@ Tick through these in the browser:
 4. Bingo: stamp a square, get a line, refresh — stamp survives.
 5. Mood: save a check-in and a gratitude note, refresh — both survive.
 6. Avatar: change options, save, refresh — look survives and badge shelf updates.
-7. Leaderboard: publish a score from two different browsers/devices; both appear for everyone. Switch between activity tabs.
-8. Progress page shows all of the above and **Clear my data** resets everything.
+7. Leaderboard: create an account with a username; it appears immediately with 0 points. Play a game in another tab and the score appears on the board without pressing publish. Sign in as the same user on a second device — the same total appears.
+8. Progress page shows all of the above and **Clear my data** resets local data.
 
-Only published alias + score pairs are sent to the leaderboard server. Everything else stays on the device.
+Only the username, a password hash and best scores are sent to the leaderboard server. Everything else stays on the device.

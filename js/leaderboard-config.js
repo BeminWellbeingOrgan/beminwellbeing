@@ -1,25 +1,20 @@
 /* ============================================================
    Wellbeing Hub — leaderboard settings
-   ------------------------------------------------------------
-   DEFAULT (enabled: true) = global board served by server.js.
-   Anyone who opens the site, anywhere in the world, can publish
-   an alias + score and see everyone else's scores. No sign-in.
 
-   Only alias, activity, score and time are stored — never a real
-   name, age, year group, survey answer or other personal detail.
+   The board is powered by server.js. There are no sample people
+   and no demo rows: every account that signs up is added automatically
+   and the board is ranked by total points across all activities.
 
-   If the site is hosted separately from the server (e.g. GitHub
-   Pages), replace endpoint with the full HTTPS URL of the API:
-   "https://your-server.example/api/scores"
-
-   Set enabled: false to keep scores private to each device.
-   If the API is unreachable, the page falls back to a private
-   on-device board. See DEPLOYMENT.md for hosting details.
+   If the site is hosted separately from the server, replace the
+   endpoints with the full HTTPS URL of the same server:
+     "https://your-server.example/api/scores"
+     "https://your-server.example/api/leaderboard"
+     "https://your-server.example/api/me"
+   Keep both on the same server so the sign-in cookie is sent.
    ============================================================ */
 
 window.WellbeingHubLeaderboardConfig = {
-  enabled: true,
   endpoint: "/api/scores",
-  // No sample people: the board stays empty until real users join.
-  demoRows: []
+  leaderboardEndpoint: "/api/leaderboard",
+  meEndpoint: "/api/me"
 };

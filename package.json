@@ -2,7 +2,7 @@
   "name": "wellbeing-hub",
   "version": "1.0.0",
   "private": true,
-  "description": "Wellbeing Hub site with a global, alias-only leaderboard",
+  "description": "Wellbeing Hub site with real accounts and a global total-points leaderboard",
   "scripts": {
     "start": "node server.js"
   },

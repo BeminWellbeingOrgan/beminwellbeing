@@ -38,8 +38,8 @@
     { id: "gratitude-5", name: "Good-Moment Collector", icon: "✨", desc: "Saved 5 gratitude notes", test: function (c) { return c.gratitude >= 5; } },
     { id: "mood-3", name: "Checking In", icon: "🌈", desc: "Saved 3 mood check-ins", test: function (c) { return c.mood >= 3; } },
     { id: "character", name: "Character Created", icon: "🧑‍🎨", desc: "Saved your own character", test: function (c) { return !!c.avatar; } },
-    { id: "leaderboard", name: "On the Board", icon: "🏆", desc: "Published a score to the leaderboard", test: function (c) { return c.published >= 1; } },
-    { id: "board-regular", name: "Board Regular", icon: "🏆", desc: "Published three scores", test: function (c) { return c.published >= 3; } },
+    { id: "leaderboard", name: "On the Board", icon: "🏆", desc: "Joined the global leaderboard", test: function (c) { return c.published >= 1; } },
+    { id: "board-regular", name: "Board Regular", icon: "🏆", desc: "Added three scores to the leaderboard", test: function (c) { return c.published >= 3; } },
     { id: "card-shark", name: "Card Shark", icon: "🃏", desc: "Cleared all 10 Memory Match levels", test: function (c) { return !!(c.games && c.games.memory && c.games.memory.best >= 10); } },
     { id: "grid-master", name: "Grid Master", icon: "⭕", desc: "Won a round of Tic Tac Toe", test: function (c) { return !!(c.games && c.games.tictactoe && c.games.tictactoe.best >= 1); } },
     { id: "snake-charmer", name: "Snake Charmer", icon: "🐍", desc: "Collected 10 apples in Snake", test: function (c) { return !!(c.games && c.games.snake && c.games.snake.best >= 10); } },
@@ -65,7 +65,14 @@
     var bingo = hub.storage.get("bingoStats", null);
     var gratitude = hub.storage.get("gratitude", []);
     var mood = hub.storage.get("mood", null);
-    var published = hub.storage.get("leaderboardMine", []);
+    // Signed-in accounts are on the board automatically; their best game
+    // scores are synced by auth.js, so count those as published scores.
+    var published = 0;
+    if (hub.auth && hub.auth.get() && games && typeof games === "object") {
+      published = Object.keys(games).filter(function (id) {
+        return games[id] && typeof games[id].best === "number";
+      }).length;
+    }
 
     var ctx = {
       profile: hub.profile ? hub.profile.get() : null,

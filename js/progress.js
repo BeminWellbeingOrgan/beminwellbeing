@@ -39,8 +39,16 @@
     { label: "Save a gratitude note", href: "mood.html", test: function (d) { return d.gratitude.length > 0; } },
     { label: "Complete a bingo line", href: "bingo.html", test: function (d) { return !!(d.bingo && d.bingo.lines >= 1); } },
     { label: "Create your character", href: "avatar.html", test: function (d) { return !!d.avatar; } },
-    { label: "Publish a leaderboard score", href: "leaderboard.html", test: function (d) { return d.published.length > 0; } }
+    { label: "Join the global leaderboard", href: "leaderboard.html", test: function (d) { return d.published > 0 || !!(hub.auth && hub.auth.get()); } }
   ];
+
+  function publishedCount() {
+    if (!hub.auth || !hub.auth.get()) return 0;
+    var games = hub.storage.get("games", {}) || {};
+    return Object.keys(games).filter(function (id) {
+      return games[id] && typeof games[id].best === "number";
+    }).length;
+  }
 
   function read() {
     return {
@@ -56,7 +64,7 @@
       gratitude: hub.storage.get("gratitude", []),
       bingo: hub.storage.get("bingoStats", null),
       avatar: hub.storage.get("avatar", null),
-      published: hub.storage.get("leaderboardMine", [])
+      published: publishedCount()
     };
   }
 
@@ -206,14 +214,15 @@
     var gratitude = hub.storage.get("gratitude", []);
     var mood = hub.storage.get("mood", null);
     var avatar = hub.storage.get("avatar", null);
-    var published = hub.storage.get("leaderboardMine", []);
+    var signedIn = !!(hub.auth && hub.auth.get());
+    var published = publishedCount();
 
     var items = [
       { icon: "💛", name: "Kindness Bingo", detail: (bingo.lines || 0) + " bingo lines · " + (bingo.doneTotal || 0) + " kind acts" },
       { icon: "🌈", name: "Mood check-ins", detail: mood && mood.entries ? Object.keys(mood.entries).length + " days checked in" : "Not tried yet" },
       { icon: "✨", name: "Gratitude jar", detail: (Array.isArray(gratitude) ? gratitude.length : 0) + " good moments saved" },
       { icon: "🧑‍🎨", name: "My Character", detail: avatar ? "Character saved" : "Not created yet" },
-      { icon: "🏆", name: "Leaderboard", detail: (Array.isArray(published) ? published.length : 0) + " scores published" }
+      { icon: "🏆", name: "Leaderboard", detail: signedIn ? published + " scores on the board" : "Not joined yet" }
     ];
 
     var body =
