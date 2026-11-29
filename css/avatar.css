@@ -50,7 +50,7 @@
 
 .avatar-sparkle {
   position: absolute;
-  color: #fff;
+  color: var(--accent);
   font-size: 1.6rem;
   opacity: 0.85;
 }
