@@ -80,6 +80,11 @@
 
     var all = entries();
     var saved = all[scenario.date];
+    // If the student retakes the survey and their top strengths change, today's
+    // prompt can change too. Do not show an answer written for a different prompt.
+    if (saved && (saved.key !== scenario.key || saved.text !== scenario.text)) {
+      saved = null;
+    }
     var answer = saved && typeof saved.answer === "string" ? saved.answer : "";
 
     root.innerHTML =
