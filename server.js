@@ -383,18 +383,27 @@ async function markJoined(user) {
   return mapUser(result.rows[0]) || user;
 }
 
-async function listJoinedUsers() {
+// Every account is on the board. Registration and sign-in mark an account as
+// joined, but this also covers accounts created before that flag existed, so a
+// player can never sign in and then be missing from the leaderboard.
+async function listAllUsers() {
+  function isRealAccount(item) {
+    return !!(
+      item &&
+      typeof item.id === "string" &&
+      typeof item.username === "string" &&
+      !OLD_DEMO_NAMES.has(item.username.toLowerCase())
+    );
+  }
+
   if (!USE_DATABASE) {
-    return readUsers().filter(function (item) {
-      return item && typeof item.id === "string" && item.joinedLeaderboardAt;
-    });
+    return readUsers().filter(isRealAccount);
   }
   const result = await getPool().query(
     `SELECT * FROM wellbeing_users
-     WHERE joined_leaderboard_at IS NOT NULL
      ORDER BY username_lower`
   );
-  return result.rows.map(mapUser);
+  return result.rows.map(mapUser).filter(isRealAccount);
 }
 
 async function listScores() {
@@ -816,9 +825,10 @@ async function handleLeaderboard(req, res, user) {
   }
 
   try {
-    // Only accounts that joined appear. Scores without a userId are ignored,
-    // so old alias-based rows and demo data can never show up on the board.
-    const users = await listJoinedUsers();
+    // Every real account appears, including new players with zero points.
+    // Scores without a userId are ignored, so old alias-based rows and demo
+    // data can never show up on the board.
+    const users = await listAllUsers();
     const bests = new Map();
     (await listScores()).forEach(function (row) {
       if (

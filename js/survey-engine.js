@@ -28,28 +28,48 @@
     if (!root) return;
 
     var questions = config.questions;
+    var textMode = config.mode === "text";
     var answers = questions.map(function () {
-      return null;
+      return textMode ? "" : null;
     });
     var saved = hub.storage.get(config.key, null);
-
-    if (
+    var savedMatches = !!(
       saved &&
       Array.isArray(saved.answers) &&
       saved.answers.length === questions.length
-    ) {
+    );
+    if (savedMatches && textMode) {
+      savedMatches = saved.answers.every(function (answer) {
+        return typeof answer === "string";
+      });
+    }
+    if (savedMatches) {
       answers = saved.answers.slice();
+    } else {
+      // The survey format changed (for example, options became text boxes),
+      // so old answers cannot be scored against the new questions.
+      saved = null;
     }
 
     var index = 0;
     var screen = "intro";
     var lastScreen = null;
 
+    function hasAnswer(value) {
+      if (textMode) return typeof value === "string" && value.trim().length >= 2;
+      return value !== null && value !== undefined;
+    }
+
     function totalsFrom(answerList) {
       var totals = {};
       config.keys.forEach(function (key) {
         totals[key] = 0;
       });
+
+      if (typeof config.scoreAnswers === "function") {
+        config.scoreAnswers(answerList, totals, questions);
+        return totals;
+      }
 
       answerList.forEach(function (choice, questionIndex) {
         if (choice === null || choice === undefined) return;
@@ -108,29 +128,52 @@
       var chosen = answers[index];
       var percent = Math.round((index / questions.length) * 100);
       var isLast = index === questions.length - 1;
+      var isText = textMode || question.type === "text";
+      var answerHTML;
 
-      var optionsHTML = question.options
-        .map(function (option, optionIndex) {
-          var selected = chosen === optionIndex;
-          return (
-            '<button type="button" class="option' +
-            (selected ? " is-selected" : "") +
-            '" data-option="' +
-            optionIndex +
-            '" aria-pressed="' +
-            selected +
-            '">' +
-            '<span class="option__letter" aria-hidden="true">' +
-            letter(optionIndex) +
-            "</span>" +
-            '<span class="option__text">' +
-            escapeHTML(option.label) +
-            "</span>" +
-            '<span class="option__check" aria-hidden="true">✓</span>' +
-            "</button>"
-          );
-        })
-        .join("");
+      if (isText) {
+        var value = typeof chosen === "string" ? chosen : "";
+        answerHTML =
+          '<div class="survey__text-wrap">' +
+          '<label class="survey__text-label" for="survey-answer">Your answer</label>' +
+          '<textarea id="survey-answer" class="survey__textarea" data-text maxlength="600" rows="7" placeholder="' +
+          escapeHTML(question.placeholder || "Type anything that comes to mind…") +
+          '">' +
+          escapeHTML(value) +
+          "</textarea>" +
+          '<div class="survey__text-meta"><span>Write as much or as little as you like.</span><span data-count>' +
+          value.length +
+          " / 600</span></div>" +
+          "</div>";
+      } else {
+        var optionsHTML = question.options
+          .map(function (option, optionIndex) {
+            var selected = chosen === optionIndex;
+            return (
+              '<button type="button" class="option' +
+              (selected ? " is-selected" : "") +
+              '" data-option="' +
+              optionIndex +
+              '" aria-pressed="' +
+              selected +
+              '">' +
+              '<span class="option__letter" aria-hidden="true">' +
+              letter(optionIndex) +
+              "</span>" +
+              '<span class="option__text">' +
+              escapeHTML(option.label) +
+              "</span>" +
+              '<span class="option__check" aria-hidden="true">✓</span>' +
+              "</button>"
+            );
+          })
+          .join("");
+
+        answerHTML =
+          '<div class="options" role="group" aria-label="Answer options">' +
+          optionsHTML +
+          "</div>";
+      }
 
       root.innerHTML =
         '<div class="survey__screen survey__quiz">' +
@@ -157,15 +200,13 @@
         (question.hint
           ? '<p class="question__hint">' + escapeHTML(question.hint) + "</p>"
           : "") +
-        '<div class="options" role="group" aria-label="Answer options">' +
-        optionsHTML +
-        "</div>" +
+        answerHTML +
         '<div class="survey__nav">' +
         '<button class="btn btn--ghost" type="button" data-action="back"' +
         (index === 0 ? " disabled" : "") +
         ">← Back</button>" +
         '<button class="btn btn--primary" type="button" data-action="next"' +
-        (chosen === null ? " disabled" : "") +
+        (hasAnswer(chosen) ? "" : " disabled") +
         ">" +
         (isLast ? "See my results ✓" : "Next question →") +
         "</button>" +
@@ -190,6 +231,11 @@
       saved = store;
       hub.showToast("Your results were saved on this device ✓", "success");
       if (hub.badges) hub.badges.check();
+      document.dispatchEvent(
+        new CustomEvent("wellbeinghub:survey", {
+          detail: { key: config.key, top: result.top, date: store.date }
+        })
+      );
 
       var cardsHTML = result.cards
         .map(function (card, cardIndex) {
@@ -262,6 +308,16 @@
       }
     }
 
+    root.addEventListener("input", function (event) {
+      var textarea = event.target.closest("[data-text]");
+      if (!textarea) return;
+      answers[index] = textarea.value;
+      var next = root.querySelector('[data-action="next"]');
+      if (next) next.disabled = !hasAnswer(textarea.value);
+      var counter = root.querySelector("[data-count]");
+      if (counter) counter.textContent = textarea.value.length + " / 600";
+    });
+
     root.addEventListener("click", function (event) {
       var option = event.target.closest("[data-option]");
       if (option) {
@@ -276,7 +332,7 @@
 
       if (action === "start") {
         answers = questions.map(function () {
-          return null;
+          return textMode ? "" : null;
         });
         index = 0;
         screen = "quiz";
@@ -290,7 +346,7 @@
           renderQuiz();
         }
       } else if (action === "next") {
-        if (answers[index] === null) return;
+        if (!hasAnswer(answers[index])) return;
         if (index < questions.length - 1) {
           index += 1;
           renderQuiz();

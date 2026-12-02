@@ -250,6 +250,18 @@
   font-size: 0.8rem;
 }
 
+.board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.board-actions .btn {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+}
+
 #copy-card {
   margin-top: 16px;
 }

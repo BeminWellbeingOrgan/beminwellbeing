@@ -13,10 +13,12 @@
   var hub = window.WellbeingHub;
   if (!hub) return;
 
-  var esc = hub.escapeHTML;
   var config = window.WellbeingHubLeaderboardConfig || {};
   var SCORES_URL = config.endpoint || "/api/scores";
   var ME_URL = config.meEndpoint || "/api/me";
+  var REGISTER_URL = config.registerEndpoint || "/api/register";
+  var LOGIN_URL = config.loginEndpoint || "/api/login";
+  var LOGOUT_URL = config.logoutEndpoint || "/api/logout";
 
   var USER_KEY = "authUser";
   var TOKEN_KEY = "authToken";
@@ -102,20 +104,6 @@
       });
   }
 
-  function renderSlot() {
-    var slot = document.getElementById("auth-slot");
-    if (!slot) return;
-    if (currentUser) {
-      slot.innerHTML =
-        '<span class="nav__user" title="Signed in as ' + esc(currentUser.username) + '">' +
-        '<span aria-hidden="true">👤</span> ' + esc(currentUser.username) +
-        '</span><button class="btn btn--ghost btn--small" type="button" id="auth-logout">Sign out</button>';
-    } else {
-      slot.innerHTML =
-        '<button class="btn btn--outline btn--small" type="button" id="auth-open">Sign in / Join 🏆</button>';
-    }
-  }
-
   function close() {
     if (overlay) overlay.remove();
     overlay = null;
@@ -193,7 +181,7 @@
       button.disabled = true;
       button.textContent = "Please wait…";
 
-      api(isJoin ? "/api/register" : "/api/login", {
+      api(isJoin ? REGISTER_URL : LOGIN_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: username, password: password })
@@ -201,7 +189,6 @@
         authRevision += 1;
         currentUser = data.user;
         remember(currentUser, data.token);
-        renderSlot();
         close();
         hub.showToast(isJoin ? "You're on the leaderboard! 🏆" : "Welcome back, " + currentUser.username + "!", "success");
         document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
@@ -335,22 +322,18 @@
     return result;
   };
 
-  document.addEventListener("click", function (event) {
-    if (event.target.closest("#auth-open")) { open("register"); return; }
-    if (event.target.closest("#auth-logout")) {
-      api("/api/logout", { method: "POST" }).then(function () {
-        authRevision += 1;
-        currentUser = null;
-        forget();
-        allowPromptAgain();
-        renderSlot();
-        hub.showToast("Signed out. See you soon!", "info");
-        document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: null }));
-      }).catch(function () {
-        hub.showToast("Could not sign out — try again.", "info");
-      });
-    }
-  });
+  function signOut() {
+    return api(LOGOUT_URL, { method: "POST" }).then(function () {
+      authRevision += 1;
+      currentUser = null;
+      forget();
+      allowPromptAgain();
+      hub.showToast("Signed out. See you soon!", "info");
+      document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: null }));
+    }).catch(function () {
+      hub.showToast("Could not sign out — try again.", "info");
+    });
+  }
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && overlay) close();
@@ -358,18 +341,19 @@
 
   hub.auth = {
     get: function () { return currentUser; },
+    token: rememberedToken,
     open: open,
     close: close,
+    signOut: signOut,
     sync: syncScores
   };
 
-  // Show a remembered user immediately (no flash of the signed-out button),
-  // then let the server confirm or clear the session.
+  // Use a remembered user immediately so the entry prompt does not flash
+  // while the server confirms or clears the session.
   var cachedUser = rememberedUser();
   if (cachedUser) {
     currentUser = cachedUser;
   }
-  renderSlot();
 
   var revisionAtLoad = authRevision;
 
@@ -383,7 +367,6 @@
     } else {
       forget();
     }
-    renderSlot();
     document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
     if (currentUser) {
       syncScores();
@@ -393,7 +376,6 @@
     }
   }).catch(function () {
     if (revisionAtLoad !== authRevision) return;
-    renderSlot();
     if (currentUser) askForProfile();
     else promptAtStart();
   });
@@ -403,6 +385,6 @@
     if (event.key !== "wellbeingHub:" + USER_KEY && event.key !== "wellbeingHub:" + TOKEN_KEY) return;
     authRevision += 1;
     currentUser = rememberedUser();
-    renderSlot();
+    document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
   });
 })();

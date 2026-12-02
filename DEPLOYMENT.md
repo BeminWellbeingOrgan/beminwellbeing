@@ -154,7 +154,8 @@ Remove `DATABASE_URL` to go back to JSON-file storage.
 - `POST /api/logout` clears the cookie.
 - `GET /api/leaderboard` returns
   `{ "rows": [{ "userId": "...", "username": "AlexG", "total": 42, "activities": 3, "best": { "iq": 9 } }], "me": "..."|null }`.
-  Sort `rows` by `total` descending; only include joined accounts.
+  Sort `rows` by `total` descending. Every real account is included, even with
+  zero points, so a new player always appears after signing in.
 - `POST /api/scores` (signed in only) takes
   `{ "activity": "emoji", "score": 8, "at": "2026-11-27T10:30:00.000Z" }`
   and stores the best score for that account and activity.
@@ -163,7 +164,8 @@ Remove `DATABASE_URL` to go back to JSON-file storage.
 
 Changes only go live when they are pushed to the GitHub repo that Render
 deploys. Also, the old static-file setup cannot run accounts: Render must run
-`server.js` as a **Web Service**, not a Static Site.
+`server.js` as a **Web Service**, not a Static Site. See `RENDER_FIX.md` for a
+step-by-step dashboard fix and the included `render.yaml` blueprint.
 
 1. Push these changes to that repo's `main` branch. Render auto-deploys.
 2. In Render → the service → **Settings**:

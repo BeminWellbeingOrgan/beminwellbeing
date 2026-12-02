@@ -6,7 +6,7 @@
    and the board is ranked by total points across all activities.
 
    If the pages are on GitHub Pages / a static host and the API runs
-   elsewhere, replace ALL THREE endpoints with the full HTTPS URL of
+   elsewhere, replace ALL SIX endpoints with the full HTTPS URL of
    that server, e.g. "https://api.example.com/api/scores". Both must
    be HTTPS — GitHub Pages is HTTP-insecure otherwise and the sign-in
    cookie will not be sent. Same-origin hosting is simpler.
@@ -15,5 +15,8 @@
 window.WellbeingHubLeaderboardConfig = {
   endpoint: "/api/scores",
   leaderboardEndpoint: "/api/leaderboard",
-  meEndpoint: "/api/me"
+  meEndpoint: "/api/me",
+  registerEndpoint: "/api/register",
+  loginEndpoint: "/api/login",
+  logoutEndpoint: "/api/logout"
 };

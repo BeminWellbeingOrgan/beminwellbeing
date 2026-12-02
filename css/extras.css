@@ -495,20 +495,6 @@ body.profile-locked {
 }
 
 /* ---------- Accounts / leaderboard sign-in ---------- */
-.nav__auth {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.nav__user {
-  color: var(--primary);
-  font-size: 0.85rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .btn--small {
   padding: 8px 14px;
   font-size: 0.82rem;
@@ -636,9 +622,5 @@ body.auth-locked {
 
   .profile-summary .btn {
     margin-left: 0;
-  }
-
-  .nav__user {
-    display: none;
   }
 }

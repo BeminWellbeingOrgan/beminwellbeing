@@ -1,7 +1,9 @@
 /* ============================================================
    Wellbeing Hub — Strengths survey content
-   Ten everyday questions. Each answer gives points to a
-   main strength and a little to a second one.
+
+   Six open questions. Students type their own answers, and the
+   words they use are matched against strength clues. Their top
+   strengths then unlock a fresh scenario every day.
    ============================================================ */
 
 (function () {
@@ -104,96 +106,269 @@
 
   var QUESTIONS = [
     {
-      text: "Your teacher asks for a volunteer to explain a task to the class. You…",
-      options: [
-        { label: "Put your hand up and have a go", scores: { confidence: 3, leadership: 1 } },
-        { label: "Check with a friend what to say first", scores: { listening: 3, teamwork: 1 } },
-        { label: "Draw a quick diagram to make it clear", scores: { creativity: 3, problemSolving: 1 } },
-        { label: "Ask what would happen if you tried it another way", scores: { curiosity: 3, confidence: 1 } }
-      ]
+      type: "text",
+      text: "Tell us about a time you helped someone — at school, at home or online.",
+      hint: "What did you notice? What did you do? How did it turn out?",
+      placeholder: "For example: My friend was upset because...",
+      focus: { kindness: 2, listening: 1, teamwork: 1 }
     },
     {
-      text: "Someone in your year group looks upset at lunch. You…",
-      options: [
-        { label: "Sit with them and ask if they are okay", scores: { kindness: 3, listening: 1 } },
-        { label: "Think about who could help them", scores: { problemSolving: 3, kindness: 1 } },
-        { label: "Invite them to join your game", scores: { teamwork: 3, confidence: 1 } },
-        { label: "Give them space, then check back later", scores: { listening: 3, perseverance: 1 } }
-      ]
+      type: "text",
+      text: "Describe something you found really interesting recently. What made you want to know more?",
+      hint: "It could be a fact, a game, a person, a place or a question you could not stop thinking about.",
+      placeholder: "I got curious about...",
+      focus: { curiosity: 2, creativity: 1, problemSolving: 1 }
     },
     {
-      text: "A new club starts at lunchtime. You…",
-      options: [
-        { label: "Go along to see what it is like", scores: { curiosity: 3, confidence: 1 } },
-        { label: "Ask three people what they enjoyed about it", scores: { listening: 3, kindness: 1 } },
-        { label: "Think of a way to make it even better", scores: { creativity: 3, problemSolving: 1 } },
-        { label: "Bring a friend who might like it", scores: { teamwork: 3, leadership: 1 } }
-      ]
+      type: "text",
+      text: "Think of a time something was hard or did not go to plan. What did you do next?",
+      hint: "You can write about a small moment. What helped you keep going, or try a different way?",
+      placeholder: "When that happened, I...",
+      focus: { perseverance: 2, problemSolving: 1, confidence: 1 }
     },
     {
-      text: "You have ten free minutes and a blank page. You…",
-      options: [
-        { label: "Sketch, doodle or write a tiny story", scores: { creativity: 3, curiosity: 1 } },
-        { label: "Plan how to solve a puzzle you left yesterday", scores: { problemSolving: 3, perseverance: 1 } },
-        { label: "Message a friend to see what they are making", scores: { teamwork: 3, listening: 1 } },
-        { label: "Start something you have never tried before", scores: { confidence: 3, curiosity: 1 } }
-      ]
+      type: "text",
+      text: "Imagine your class is planning a small event. What part would you naturally take on, and why?",
+      hint: "For example: sharing ideas, making a plan, checking how people feel, or setting things up.",
+      placeholder: "I would probably...",
+      focus: { leadership: 2, teamwork: 1, creativity: 1 }
     },
     {
-      text: "A game or task is not working the way you expected. You…",
-      options: [
-        { label: "Try a different approach and test it", scores: { problemSolving: 3, perseverance: 1 } },
-        { label: "Ask someone to explain the rules again", scores: { listening: 3, kindness: 1 } },
-        { label: "Keep going until you crack it", scores: { perseverance: 3, confidence: 1 } },
-        { label: "Turn it into a new version of the game", scores: { creativity: 3, leadership: 1 } }
-      ]
+      type: "text",
+      text: "What is something you like making, building, drawing, writing or inventing? Tell us about it.",
+      hint: "It does not have to be perfect or finished. What do you enjoy about the process?",
+      placeholder: "I like making...",
+      focus: { creativity: 2, confidence: 1, curiosity: 1 }
     },
     {
-      text: "Your group has one day to finish a project. You…",
-      options: [
-        { label: "Ask who wants to do which part", scores: { teamwork: 3, leadership: 1 } },
-        { label: "Make a simple plan so nobody is stuck", scores: { leadership: 3, problemSolving: 1 } },
-        { label: "Make sure everyone's ideas are heard", scores: { listening: 3, kindness: 1 } },
-        { label: "Find a quicker way to do the hard part", scores: { problemSolving: 3, creativity: 1 } }
-      ]
-    },
-    {
-      text: "You are learning a skill, but it still feels tricky. You…",
-      options: [
-        { label: "Practise a little bit every day", scores: { perseverance: 3, confidence: 1 } },
-        { label: "Break it into smaller pieces", scores: { problemSolving: 3, perseverance: 1 } },
-        { label: "Watch someone good at it and copy their steps", scores: { listening: 3, curiosity: 1 } },
-        { label: "Ask a friend to practise with you", scores: { teamwork: 3, kindness: 1 } }
-      ]
-    },
-    {
-      text: "A friend is telling you about their day. You…",
-      options: [
-        { label: "Listen properly and ask about the details", scores: { listening: 3, curiosity: 1 } },
-        { label: "Say something encouraging at the end", scores: { kindness: 3, listening: 1 } },
-        { label: "Offer to help with the problem", scores: { teamwork: 3, problemSolving: 1 } },
-        { label: "Share a similar story from your day", scores: { confidence: 3, teamwork: 1 } }
-      ]
-    },
-    {
-      text: "Your class needs someone to organise a small event. You…",
-      options: [
-        { label: "Volunteer and write down the jobs", scores: { leadership: 3, teamwork: 1 } },
-        { label: "Suggest a fun idea for everyone", scores: { creativity: 3, confidence: 1 } },
-        { label: "Ask people what they would enjoy", scores: { listening: 3, kindness: 1 } },
-        { label: "Work out what needs doing first", scores: { problemSolving: 3, perseverance: 1 } }
-      ]
-    },
-    {
-      text: "Your team disagrees about what to do next. You…",
-      options: [
-        { label: "Hear everyone, then suggest a way forward", scores: { leadership: 3, listening: 1 } },
-        { label: "Look for an option that works for both sides", scores: { problemSolving: 3, teamwork: 1 } },
-        { label: "Make sure nobody is left out of the chat", scores: { kindness: 3, teamwork: 1 } },
-        { label: "Stay patient and keep the group together", scores: { perseverance: 3, leadership: 1 } }
-      ]
-    },
+      type: "text",
+      text: "How do you usually work with other people? What do you do when someone disagrees?",
+      hint: "Think about a group task, a game, a team or a friendship.",
+      placeholder: "When we disagree, I usually...",
+      focus: { listening: 2, teamwork: 2, leadership: 1 }
+    }
   ];
+
+  var KEYWORDS = {
+    confidence: [
+      "confident", "confidence", "brave", "try", "tried", "trying", "have a go",
+      "gave it a go", "go for it", "hand up", "spoke up", "speak up", "stand up",
+      "stood up", "volunteer", "volunteered", "perform", "performed", "present",
+      "presented", "audience", "stage", "nervous but", "believe in myself",
+      "not afraid", "took a risk", "new thing"
+    ],
+    kindness: [
+      "kind", "kindness", "care", "cared", "caring", "help", "helped", "helping",
+      "support", "supported", "comfort", "comforted", "encourage", "encouraged",
+      "include", "included", "including", "alone", "lonely", "upset", "sad",
+      "friend", "friends", "share", "shared", "giving", "gave", "thank", "thanked",
+      "check in", "checked in", "looked out", "listened", "nice", "welcome"
+    ],
+    curiosity: [
+      "curious", "curiosity", "question", "questions", "wonder", "wondered",
+      "why", "how", "learn", "learned", "learning", "find out", "found out",
+      "research", "researched", "explore", "explored", "discover", "discovered",
+      "interesting", "fascinating", "experiment", "try new", "new thing",
+      "looked it up", "asked why", "asked how"
+    ],
+    creativity: [
+      "create", "created", "creative", "creativity", "make", "made", "making",
+      "build", "built", "building", "draw", "drew", "drawing", "design",
+      "designed", "write", "wrote", "writing", "story", "stories", "idea",
+      "ideas", "invent", "invented", "imagine", "imagined", "art", "music",
+      "song", "comic", "doodle", "doodled", "paint", "painted", "craft"
+    ],
+    problemSolving: [
+      "solve", "solved", "solving", "problem", "problems", "fix", "fixed",
+      "figure out", "figured out", "work out", "worked out", "plan", "planned",
+      "strategy", "puzzle", "puzzles", "step by step", "break it down",
+      "different way", "another way", "try again", "test", "tested", "logic",
+      "clue", "clues", "mistake", "mistakes"
+    ],
+    teamwork: [
+      "team", "teams", "teamwork", "group", "groups", "together", "work with",
+      "worked with", "working with", "partner", "partners", "teammate",
+      "teammates", "share", "shared", "sharing", "cooperate", "cooperated",
+      "collaborate", "collaborated", "everyone", "include", "included",
+      "help each other", "take turns", "fair", "fairness"
+    ],
+    perseverance: [
+      "keep going", "kept going", "keep trying", "kept trying", "not give up",
+      "did not give up", "never give up", "persevere", "perseverance",
+      "practice", "practise", "practised", "practiced", "hard", "difficult",
+      "tricky", "struggled", "struggle", "patience", "patient", "keep at it",
+      "one step", "small steps", "again and again", "improve", "improved"
+    ],
+    listening: [
+      "listen", "listened", "listening", "hear", "heard", "pay attention",
+      "paid attention", "understand", "understood", "understand how",
+      "ask how", "asked how", "ask what", "asked what", "check how",
+      "checked how", "their side", "their point", "what they think",
+      "what they feel", "conversation", "quiet", "body language", "notice",
+      "noticed"
+    ],
+    leadership: [
+      "lead", "leader", "leading", "leadership", "organise", "organised",
+      "organize", "organized", "plan", "planned", "planning", "guide", "guided",
+      "captain", "in charge", "take charge", "took charge", "first step",
+      "make sure", "everyone gets a turn", "include everyone", "help the group",
+      "suggest", "suggested", "decision", "decide", "decided", "responsibility",
+      "responsible"
+    ]
+  };
+
+  var SCENARIOS = {
+    confidence: [
+      "You have an idea in class but you are not sure if it is right. What could you say, and how would you say it?",
+      "A friend wants you to join a new club with them. You feel nervous. Write what you would do next.",
+      "You are asked to show the class something you made. What would you say in your first sentence?",
+      "Someone in your group is being left out of a conversation. How could you use your confidence to include them?",
+      "You make a mistake in front of other people. Write what you would tell yourself afterwards."
+    ],
+    kindness: [
+      "You notice a new student eating alone at lunch. What could you say or do to help them feel included?",
+      "A friend seems quiet in class today. Write how you would check in without making them feel embarrassed.",
+      "Someone drops their books in the corridor and people are rushing past. What do you do?",
+      "You see a comment online that could hurt someone's feelings. What is a kind and safe way to respond?",
+      "Your teacher is having a busy day. Write one small thing you could do to make it easier."
+    ],
+    curiosity: [
+      "You hear a strange fact that you cannot believe is true. What questions would you ask to find out more?",
+      "A topic in class sparks your interest. Write three questions you would love to explore.",
+      "You find a tiny insect in the garden. What would you observe, and what would you look up later?",
+      "Someone tells you they have a different opinion from you. What would you ask them to understand it better?",
+      "You have twenty minutes and the internet. Which mystery would you try to solve, and how?"
+    ],
+    creativity: [
+      "Your class needs a poster for a school event. Describe the idea you would design and why.",
+      "You have to turn an ordinary cardboard box into something fun. What would you make?",
+      "A friend is stuck on a story idea. Write one surprising twist you could offer them.",
+      "You are asked to make a game out of a simple everyday task. Describe how it would work.",
+      "You can redesign your bedroom with no budget. What would you change first, and why?"
+    ],
+    problemSolving: [
+      "Your group is stuck on a project and everyone is getting frustrated. What would you do next?",
+      "A game you are playing has a rule that makes it unfair. How would you work out a better rule?",
+      "Two friends want to do different things at lunch. Write how you would find a solution.",
+      "Something you built keeps falling apart. What would you check, change or test?",
+      "You cannot find something important before school. What steps would you take to find it?"
+    ],
+    teamwork: [
+      "Your group project has one big job that nobody wants. How would you help the group share it fairly?",
+      "A new player joins your team and does not know the rules. What would you do to help them settle in?",
+      "Two people in your group keep talking over each other. Write how you would help everyone be heard.",
+      "Your team has to finish a task in ten minutes. What would you do to get everyone working together?",
+      "A teammate has a different idea from yours. How could you combine both ideas?"
+    ],
+    perseverance: [
+      "A maths problem keeps going wrong. You have already tried twice. What would you try next?",
+      "You are learning a new skill and it feels slow. Write what you would tell yourself to keep going.",
+      "A long project is due soon and you are not finished. How would you break it into smaller steps?",
+      "You did not make the team or the group you wanted. What could you do next, and who could help?",
+      "Something you started feels too hard today. What is one small step you could still take?"
+    ],
+    listening: [
+      "A friend needs to talk about a bad day. What would you ask, and how would you show you are listening?",
+      "Your teacher gives a long set of instructions. How would you make sure you heard every part?",
+      "Two friends are disagreeing. What could you say to help each person feel understood?",
+      "Someone gives you feedback you did not expect. How would you listen without jumping in?",
+      "A classmate is telling a story but keeps getting interrupted. What could you do?"
+    ],
+    leadership: [
+      "Your class is planning a fundraiser and no one knows where to start. What would you suggest?",
+      "A group member is doing all the work while others watch. How would you lead a fairer plan?",
+      "Your team is arguing about which idea to choose. Write how you would guide the group to a decision.",
+      "A new student joins your class. What could you organise to help them feel part of the group?",
+      "Your group has to present on Friday. What steps would you put in place so everyone is ready?"
+    ]
+  };
+
+  function escapeRegex(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  }
+
+  function scoreAnswers(answers, totals) {
+    var keywordRegexes = {};
+    Object.keys(KEYWORDS).forEach(function (key) {
+      keywordRegexes[key] = KEYWORDS[key].map(function (word) {
+        return new RegExp("\\b" + escapeRegex(word) + "\\b", "gi");
+      });
+    });
+
+    answers.forEach(function (text, questionIndex) {
+      var question = QUESTIONS[questionIndex] || {};
+      var value = " " + String(text || "").toLowerCase() + " ";
+      var hits = {};
+
+      Object.keys(keywordRegexes).forEach(function (key) {
+        keywordRegexes[key].forEach(function (regex) {
+          var matches = value.match(regex);
+          if (matches && matches.length) {
+            hits[key] = (hits[key] || 0) + Math.min(matches.length, 2);
+          }
+        });
+      });
+
+      if (Object.keys(hits).length) {
+        Object.keys(hits).forEach(function (key) {
+          var boost = question.focus && question.focus[key] ? 2 : 1;
+          totals[key] += hits[key] * boost;
+        });
+      } else if (question.focus) {
+        // A thoughtful answer that does not use our clue words still tells us
+        // something: give a gentle point to the strengths that question is about.
+        Object.keys(question.focus).forEach(function (key) {
+          totals[key] += 1;
+        });
+      }
+
+      if (String(text || "").trim().length >= 40 && question.focus) {
+        Object.keys(question.focus).forEach(function (key) {
+          totals[key] += 1;
+        });
+      }
+    });
+
+    return totals;
+  }
+
+  function dateKey(date) {
+    var d = date || new Date();
+    return (
+      d.getFullYear() +
+      "-" +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(d.getDate()).padStart(2, "0")
+    );
+  }
+
+  function hashString(value) {
+    var hash = 0;
+    for (var i = 0; i < value.length; i += 1) {
+      hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash);
+  }
+
+  function getDailyScenario(top, date) {
+    if (!Array.isArray(top) || !top.length) return null;
+    var d = date || new Date();
+    var key = dateKey(d);
+    var dayNumber = Math.floor(
+      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000
+    );
+    var strength = top[dayNumber % top.length];
+    var list = SCENARIOS[strength.key];
+    if (!list || !list.length) return null;
+    return {
+      date: key,
+      key: strength.key,
+      name: strength.name,
+      icon: strength.icon,
+      text: list[hashString(key + ":" + strength.key) % list.length]
+    };
+  }
 
   function makeResults(answers, totals) {
     var ranked = Object.keys(STRENGTHS).slice().sort(function (a, b) {
@@ -208,15 +383,15 @@
         icon: strength.icon,
         title: strength.name,
         meaning: strength.meaning,
-        meta: "A strength you might already have",
+        meta: "A strength that came through in your words",
         bullets: strength.ideas
       };
     });
 
     var extras =
       '<div class="results__note-card">' +
-      "<h3>Strengths grow when you use them</h3>" +
-      "<p>You do not need to be perfect at these. Small, repeated steps count.</p>" +
+      "<h3>Your daily scenario is ready</h3>" +
+      "<p>Scroll down for a new scenario chosen from your top strengths. Come back tomorrow for a different one.</p>" +
       "</div>" +
       '<div class="mini-challenges">' +
       '<a class="mini-challenge" href="good.html">' +
@@ -234,7 +409,7 @@
     return {
       headline: "Your top strengths",
       note:
-        "These are strengths you might already have. Everyone's mix is different — there is no right or wrong set.",
+        "These are the strengths that came through in your words. Everyone's mix is different — there is no right or wrong set.",
       top: topKeys.map(function (key) {
         return { key: key, name: STRENGTHS[key].name, icon: STRENGTHS[key].icon };
       }),
@@ -245,14 +420,17 @@
 
   window.WellbeingHubData.strengths = {
     key: "strengths",
+    mode: "text",
     icon: "🧭",
     pill: "About you",
     keys: Object.keys(STRENGTHS),
-    facts: ["About 2 minutes", "No right answers", "Saved on this device"],
+    facts: ["About 3 minutes", "Type in your own words", "A new scenario each day"],
     introTitle: "Let's find what makes you, you",
     introText:
-      "Answer 10 quick questions about everyday situations. Pick what feels most like you — there are no trick questions.",
+      "Answer six open questions in your own words. There are no options to pick and no right answers — write as much or as little as you like. We will look for clues about your strengths, then give you a new scenario every day.",
     questions: QUESTIONS,
+    scoreAnswers: scoreAnswers,
+    getDailyScenario: getDailyScenario,
     makeResults: makeResults
   };
 })();

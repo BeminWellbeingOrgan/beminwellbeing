@@ -27,8 +27,17 @@
   var me = null;
   var error = null;
 
+  function authHeaders() {
+    var token = hub.auth && typeof hub.auth.token === "function" ? hub.auth.token() : "";
+    return token ? { Authorization: "Bearer " + token } : {};
+  }
+
   function load() {
-    fetch(BOARD_URL, { cache: "no-store", credentials: "include" })
+    fetch(BOARD_URL, {
+      cache: "no-store",
+      credentials: "include",
+      headers: authHeaders()
+    })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.json();
@@ -89,22 +98,12 @@
       return;
     }
 
-    var top = rows.slice(0, 10);
-    var meIndex = -1;
-    for (var i = 0; i < rows.length; i += 1) {
-      if (me && rows[i].userId === me) { meIndex = i; break; }
-    }
-    var mineOutsideTop = meIndex >= 10;
-    var list = top.map(function (row, index) { return rowHTML(row, index + 1); });
-    if (mineOutsideTop) {
-      list.push('<li class="board-row board-row--gap" aria-hidden="true">⋯</li>');
-      list.push(rowHTML(rows[meIndex], meIndex + 1));
-    }
+    var list = rows.map(function (row, index) { return rowHTML(row, index + 1); });
 
     tableEl.innerHTML =
-      '<div class="board-table__head"><h2>🏆 Overall leaderboard</h2><span>Top 10 · total points</span></div>' +
+      '<div class="board-table__head"><h2>🏆 Overall leaderboard</h2><span>All players · total points</span></div>' +
       '<ol class="board-list">' + list.join("") + "</ol>" +
-      '<p class="board-note">Ranked by total points from your best result in every activity.</p>';
+      '<p class="board-note">Every account is on the board. Ranked by total points from your best result in every activity.</p>';
   }
 
   function renderAccount() {
@@ -124,7 +123,10 @@
       "<p>Signed in as <strong>" + esc(username) + "</strong>. You are on the board automatically.</p>" +
       '<div class="publish-row"><div><strong>' + esc(mine ? mine.total : 0) +
       " points</strong><small>from " + esc(mine ? mine.activities : 0) + " activities</small></div></div>" +
-      '<button class="btn btn--ghost" type="button" id="board-sync">Refresh my scores ↻</button>';
+      '<div class="board-actions">' +
+      '<button class="btn btn--ghost" type="button" id="board-sync">Refresh my scores ↻</button>' +
+      '<button class="btn btn--ghost" type="button" id="board-signout">Sign out</button>' +
+      "</div>";
   }
 
   function renderPoints() {
@@ -152,6 +154,9 @@
     if (event.target.closest("#board-sync") && hub.auth) {
       hub.auth.sync().then(load);
       hub.showToast("Checking your scores…", "info");
+    }
+    if (event.target.closest("#board-signout") && hub.auth && hub.auth.signOut) {
+      hub.auth.signOut();
     }
   });
 

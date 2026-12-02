@@ -1,0 +1,16 @@
+# Render Blueprint — creates a Node Web Service, not a Static Site.
+# Accounts, sign-in and the live leaderboard need server.js to be running.
+services:
+  - type: web
+    name: beminwellbeing
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
