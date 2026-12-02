@@ -4,7 +4,8 @@
   "private": true,
   "description": "Wellbeing Hub site with real accounts and a global total-points leaderboard",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:check": "node scripts/check-db.js"
   },
   "engines": {
     "node": ">=16"

@@ -136,7 +136,7 @@
         : "") +
       "</div>" +
       "</form>" +
-      '<p class="onboarding__note">🔒 Saved only on this device. No accounts, no sharing, no emails.</p>' +
+      '<p class="onboarding__note">🔒 Saved only on this device. Your account never sees these details.</p>' +
       "</div></div>"
     );
   }
@@ -230,5 +230,6 @@
   hub.streak = { get: updateStreak };
   updateStreak();
 
-  if (!getProfile()) open(false);
+  // The account sign-in opens first on a signed-out visit. Once the user is
+  // signed in, auth.js opens this profile form only if details are missing.
 })();

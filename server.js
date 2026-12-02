@@ -46,12 +46,23 @@ function loadEnvFile(file) {
   });
 }
 
+// .env.local is loaded first so it can override .env for local/development
+// setups. Real environment variables always take precedence over both.
+loadEnvFile(path.join(__dirname, ".env.local"));
 loadEnvFile(path.join(__dirname, ".env"));
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ROOT = __dirname;
-const DATABASE_URL = process.env.DATABASE_URL || "";
+// DATABASE_URL is the documented name, but hosting integrations (Vercel's
+// Neon integration, for example) sometimes expose the same value as
+// NEON_DATABASE_URL or POSTGRES_URL. Accept those instead of silently
+// falling back to JSON storage.
+const DATABASE_URL =
+  process.env.DATABASE_URL ||
+  process.env.NEON_DATABASE_URL ||
+  process.env.POSTGRES_URL ||
+  "";
 const USE_DATABASE = Boolean(DATABASE_URL);
 // Render / VPS with no database: mount a persistent disk and set DATA_DIR=/data
 // so accounts and scores survive restarts and new deployments. Defaults to ./data.
@@ -554,6 +565,19 @@ function readCookies(header) {
   return cookies;
 }
 
+// Sessions live in an HttpOnly cookie by default. The browser client also
+// keeps a copy of the token in local storage so a signed-in user stays signed
+// in even when third-party or cross-site cookies are blocked.
+function readSessionTokens(req) {
+  const tokens = [];
+  const header = String(req.headers.authorization || "");
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  if (match) tokens.push(match[1].trim());
+  const cookie = readCookies(req.headers.cookie)[COOKIE_NAME];
+  if (cookie && tokens.indexOf(cookie) === -1) tokens.push(cookie);
+  return tokens;
+}
+
 async function createSession(user) {
   const payload = Buffer.from(JSON.stringify({
     uid: user.id,
@@ -596,8 +620,7 @@ function clearSession(res, crossSite) {
   res.setHeader("Set-Cookie", COOKIE_NAME + "=; " + cookieFlags(crossSite).replace(/Max-Age=\d+/, "Max-Age=0"));
 }
 
-async function currentUser(req) {
-  const token = readCookies(req.headers.cookie)[COOKIE_NAME];
+async function userFromSessionToken(token) {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
@@ -623,6 +646,14 @@ async function currentUser(req) {
     return null;
   }
   return getUserById(payload.uid);
+}
+
+async function currentUser(req) {
+  for (const token of readSessionTokens(req)) {
+    const user = await userFromSessionToken(token);
+    if (user) return user;
+  }
+  return null;
 }
 
 /* ---------- Rate limiting ---------- */
@@ -851,7 +882,14 @@ async function handleAuth(req, res, pathname) {
       sendJSON(res, 405, { error: "Method not allowed" });
       return;
     }
-    sendJSON(res, 200, { user: user ? publicUser(user) : null });
+    // Refresh the session on every visit so active users stay signed in
+    // without having to enter their details again.
+    let token = null;
+    if (user) {
+      token = await createSession(user);
+      sendSession(res, token, isCrossSite(req));
+    }
+    sendJSON(res, 200, { user: user ? publicUser(user) : null, token: token });
     return;
   }
 
@@ -925,8 +963,9 @@ async function handleAuth(req, res, pathname) {
         }
         throw error;
       }
-      sendSession(res, await createSession(created), isCrossSite(req));
-      sendJSON(res, 200, { ok: true, user: publicUser(created) });
+      const token = await createSession(created);
+      sendSession(res, token, isCrossSite(req));
+      sendJSON(res, 200, { ok: true, user: publicUser(created), token: token });
       return;
     }
 
@@ -936,8 +975,9 @@ async function handleAuth(req, res, pathname) {
       return;
     }
     const joined = await markJoined(found);
-    sendSession(res, await createSession(joined), isCrossSite(req));
-    sendJSON(res, 200, { ok: true, user: publicUser(joined) });
+    const token = await createSession(joined);
+    sendSession(res, token, isCrossSite(req));
+    sendJSON(res, 200, { ok: true, user: publicUser(joined), token: token });
   } catch (storageError) {
     console.error("Could not save account:", storageError.message);
     sendJSON(res, 500, { error: "Could not save account" });
@@ -950,7 +990,7 @@ async function initStorage() {
   if (!USE_DATABASE) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     console.log("Storage: local JSON files in " + DATA_DIR);
-    console.log("         Set DATABASE_URL to use PostgreSQL/Neon instead.");
+    console.log("         Neon/PostgreSQL NOT connected: set DATABASE_URL (or NEON_DATABASE_URL / POSTGRES_URL) to use it.");
     return;
   }
   const host = (function () {
@@ -974,7 +1014,7 @@ const server = http.createServer(async function (req, res) {
   res.setHeader("Access-Control-Allow-Origin", origin || "*");
   res.setHeader("Access-Control-Allow-Credentials", "true");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Vary", "Origin");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
@@ -1012,13 +1052,22 @@ const server = http.createServer(async function (req, res) {
       let database = "not-configured";
       if (USE_DATABASE) {
         try {
-          await getPool().query("SELECT 1");
-          database = "ok";
+          const result = await getPool().query(
+            `SELECT table_name FROM information_schema.tables
+             WHERE table_schema = current_schema()
+               AND table_name IN ('wellbeing_users', 'wellbeing_scores', 'wellbeing_meta')`
+          );
+          database = result.rows.length === 3 ? "ok" : "missing-tables";
         } catch (error) {
           database = "unavailable";
         }
       }
-      sendJSON(res, 200, { ok: true, storage: USE_DATABASE ? "postgres" : "json", database: database });
+      const healthy = !USE_DATABASE || database === "ok";
+      sendJSON(res, healthy ? 200 : 503, {
+        ok: healthy,
+        storage: USE_DATABASE ? "postgres" : "json",
+        database: database
+      });
       return;
     }
     if (pathname.startsWith("/api/")) {

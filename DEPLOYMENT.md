@@ -72,17 +72,19 @@ and one total ranking is shown to everyone.
 
 ### Database setup (Neon, recommended)
 
-The server reads `DATABASE_URL`. When it is set, accounts and scores live in
-PostgreSQL instead of local files, so no persistent disk is needed.
+The server reads `DATABASE_URL` (or `NEON_DATABASE_URL` / `POSTGRES_URL`). When
+one is set, accounts and scores live in PostgreSQL instead of local files, so no
+persistent disk is needed.
 
 1. Create a project at <https://neon.tech> and copy the **pooled** connection
    string from **Connect** (its host contains `-pooler`).
 2. Add it to the server's environment as `DATABASE_URL`, e.g.
    `postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require`.
-   Locally, copy `.env.example` to `.env` and paste it there.
+   Locally, copy `.env.example` to `.env` (or `.env.local`) and paste it there.
 3. Deploy or restart. On first boot the server creates `wellbeing_users`,
    `wellbeing_scores` and `wellbeing_meta` automatically.
-4. Open `/api/health`. It should return
+4. Run `npm run db:check` locally to confirm the connection and all three
+   tables, or open `/api/health`. It should return
    `{"ok":true,"storage":"postgres","database":"ok"}`.
 
 Set the same `SESSION_SECRET` (32+ characters) on every instance if you run more

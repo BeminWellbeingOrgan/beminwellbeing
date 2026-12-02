@@ -83,16 +83,21 @@ The server uses local JSON files unless `DATABASE_URL` is set. Add a Neon connec
 
 1. Create a project at [neon.tech](https://neon.tech) and copy the **pooled** connection string (its host contains `-pooler`). It looks like `postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require`.
 2. Install the one dependency: `npm install`.
-3. Copy `.env.example` to `.env` and paste your string into `DATABASE_URL`. Or pass it directly:
+3. Copy `.env.example` to `.env` (or `.env.local`) and paste your string into `DATABASE_URL`. `NEON_DATABASE_URL` and `POSTGRES_URL` are also accepted if your host uses those names. Or pass it directly:
    ```bash
    DATABASE_URL="postgresql://..." npm start
    ```
 4. Start the server. On first run it creates the `wellbeing_users`, `wellbeing_scores` and `wellbeing_meta` tables automatically and logs `Storage: PostgreSQL via ...`.
-5. Check <http://localhost:3000/api/health>. It should return `{"ok":true,"storage":"postgres","database":"ok"}`.
+5. Check the connection and tables directly:
+   ```bash
+   npm run db:check
+   ```
+   It prints each table and says `Neon/PostgreSQL connection: OK` when everything is ready.
+6. Check <http://localhost:3000/api/health>. It should return `{"ok":true,"storage":"postgres","database":"ok"}`.
 
 Notes:
 
-- Never commit `.env` — it is already in `.gitignore`.
+- Never commit `.env` or `.env.local` — both are already in `.gitignore`.
 - The sign-in cookie is signed with a secret saved in `wellbeing_meta`. Set `SESSION_SECRET` to the same 32+ character value on every server instance if you run more than one.
 - On Render or another host, add `DATABASE_URL` in that service's **Environment** settings instead of using a persistent disk.
 - The database starts empty. Existing accounts in `data/users.json` are not copied automatically; remove `DATABASE_URL` to keep using JSON mode if you need them.

@@ -18,11 +18,60 @@
   var SCORES_URL = config.endpoint || "/api/scores";
   var ME_URL = config.meEndpoint || "/api/me";
 
+  var USER_KEY = "authUser";
+  var TOKEN_KEY = "authToken";
+  var PROMPT_KEY = "wellbeingHub:authPrompted";
+
   var currentUser = null;
   var overlay = null;
   var syncTimer = null;
   var syncing = false;
   var syncAgain = false;
+  // Bumped whenever the user signs in or out. A slow /api/me response from
+  // before that moment must never overwrite the newer state.
+  var authRevision = 0;
+
+  function rememberedUser() {
+    return hub.storage.get(USER_KEY, null);
+  }
+
+  function rememberedToken() {
+    return hub.storage.get(TOKEN_KEY, "") || "";
+  }
+
+  function remember(user, token) {
+    if (user) hub.storage.set(USER_KEY, user);
+    if (token) hub.storage.set(TOKEN_KEY, token);
+  }
+
+  function forget() {
+    hub.storage.remove(USER_KEY);
+    hub.storage.remove(TOKEN_KEY);
+  }
+
+  function allowPromptAgain() {
+    try {
+      window.sessionStorage.removeItem(PROMPT_KEY);
+    } catch (error) {
+      /* Storage may be disabled — fail quietly. */
+    }
+  }
+
+  function promptShown() {
+    try {
+      return window.sessionStorage.getItem(PROMPT_KEY) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function markPromptShown() {
+    try {
+      window.sessionStorage.setItem(PROMPT_KEY, "1");
+    } catch (error) {
+      /* Storage may be disabled — fail quietly. */
+    }
+  }
 
   // Keys whose values contain scores worth sending to the board.
   var SCORE_KEYS = {
@@ -39,7 +88,12 @@
   ];
 
   function api(url, options) {
-    return fetch(url, Object.assign({ credentials: "include", cache: "no-store" }, options || {}))
+    var settings = Object.assign({ credentials: "include", cache: "no-store" }, options || {});
+    var headers = Object.assign({}, settings.headers || {});
+    var token = rememberedToken();
+    if (token) headers.Authorization = "Bearer " + token;
+    settings.headers = headers;
+    return fetch(url, settings)
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (data) {
           if (!response.ok) throw new Error(data.error || "Request failed (" + response.status + ")");
@@ -144,12 +198,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: username, password: password })
       }).then(function (data) {
+        authRevision += 1;
         currentUser = data.user;
+        remember(currentUser, data.token);
         renderSlot();
         close();
         hub.showToast(isJoin ? "You're on the leaderboard! 🏆" : "Welcome back, " + currentUser.username + "!", "success");
         document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
         syncScores();
+        askForProfile();
       }).catch(function (requestError) {
         error.textContent = requestError.message;
         button.disabled = false;
@@ -159,6 +216,29 @@
 
     var field = document.getElementById("auth-username");
     if (field) field.focus();
+  }
+
+  // Once the account step is done, ask for the local profile details that
+  // personalise surveys, games and daily quests — but only if missing.
+  function askForProfile() {
+    if (!currentUser) return;
+    if (!hub.profile || typeof hub.profile.open !== "function") return;
+    if (hub.profile.get()) return;
+    if (document.getElementById("onboarding")) return;
+    window.setTimeout(function () {
+      if (currentUser && !hub.profile.get()) hub.profile.open(false);
+    }, 350);
+  }
+
+  // The real account sign-in is the first thing a signed-out visitor sees.
+  // It is shown once per browser tab so navigating between pages does not
+  // reopen it, and it never appears for a remembered session.
+  function promptAtStart() {
+    if (currentUser || overlay) return;
+    if (promptShown()) return;
+    if (document.getElementById("onboarding")) return;
+    markPromptShown();
+    open("register");
   }
 
   /* ---------- Automatic score sync ---------- */
@@ -259,7 +339,10 @@
     if (event.target.closest("#auth-open")) { open("register"); return; }
     if (event.target.closest("#auth-logout")) {
       api("/api/logout", { method: "POST" }).then(function () {
+        authRevision += 1;
         currentUser = null;
+        forget();
+        allowPromptAgain();
         renderSlot();
         hub.showToast("Signed out. See you soon!", "info");
         document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: null }));
@@ -280,13 +363,46 @@
     sync: syncScores
   };
 
+  // Show a remembered user immediately (no flash of the signed-out button),
+  // then let the server confirm or clear the session.
+  var cachedUser = rememberedUser();
+  if (cachedUser) {
+    currentUser = cachedUser;
+  }
   renderSlot();
+
+  var revisionAtLoad = authRevision;
+
   api(ME_URL).then(function (data) {
+    // A sign-in/out happened while this request was in flight — ignore it.
+    if (revisionAtLoad !== authRevision) return;
+
     currentUser = data.user || null;
+    if (currentUser) {
+      remember(currentUser, data.token || rememberedToken());
+    } else {
+      forget();
+    }
     renderSlot();
     document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
-    if (currentUser) syncScores();
+    if (currentUser) {
+      syncScores();
+      askForProfile();
+    } else {
+      promptAtStart();
+    }
   }).catch(function () {
+    if (revisionAtLoad !== authRevision) return;
+    renderSlot();
+    if (currentUser) askForProfile();
+    else promptAtStart();
+  });
+
+  // Keep tabs in sync when one tab signs in or out.
+  window.addEventListener("storage", function (event) {
+    if (event.key !== "wellbeingHub:" + USER_KEY && event.key !== "wellbeingHub:" + TOKEN_KEY) return;
+    authRevision += 1;
+    currentUser = rememberedUser();
     renderSlot();
   });
 })();
