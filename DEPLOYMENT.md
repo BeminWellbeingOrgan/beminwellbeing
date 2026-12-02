@@ -1,8 +1,8 @@
 # Putting Wellbeing Hub on the school website
 
-Good news: the pages are plain static HTML + CSS + JavaScript. One tiny,
-zero-dependency Node server (`server.js`) powers accounts and the shared
-leaderboard. No build step, no installs. It works from any web server.
+Good news: the pages are plain static HTML + CSS + JavaScript. One tiny Node
+server (`server.js`) powers accounts and the shared leaderboard. No build step;
+`npm install` pulls in `pg` for database mode. It works from any web server.
 
 ---
 
@@ -70,15 +70,38 @@ no demo rows, bots, aliases or anonymous scores. Signing up puts a username on
 the board immediately; best scores from all 13 activities sync automatically
 and one total ranking is shown to everyone.
 
+### Database setup (Neon, recommended)
+
+The server reads `DATABASE_URL`. When it is set, accounts and scores live in
+PostgreSQL instead of local files, so no persistent disk is needed.
+
+1. Create a project at <https://neon.tech> and copy the **pooled** connection
+   string from **Connect** (its host contains `-pooler`).
+2. Add it to the server's environment as `DATABASE_URL`, e.g.
+   `postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require`.
+   Locally, copy `.env.example` to `.env` and paste it there.
+3. Deploy or restart. On first boot the server creates `wellbeing_users`,
+   `wellbeing_scores` and `wellbeing_meta` automatically.
+4. Open `/api/health`. It should return
+   `{"ok":true,"storage":"postgres","database":"ok"}`.
+
+Set the same `SESSION_SECRET` (32+ characters) on every instance if you run more
+than one; otherwise the generated secret is saved in `wellbeing_meta`. The
+database starts empty, so existing JSON accounts are not copied automatically.
+Remove `DATABASE_URL` to go back to JSON-file storage.
+
 ### How it works
 
 1. `js/leaderboard-config.js` points at `/api/leaderboard`, `/api/scores` and
    `/api/me` on the same server.
-2. `server.js` serves the site and those endpoints. Start it with `node server.js`
-   (or `npm start`), optionally setting `PORT`.
-3. Accounts are stored in `data/users.json` (username, salted password hash and
-   join time). Best scores are stored in `data/scores.json`, keyed by account.
-   A secret in `data/session-secret.json` signs the sign-in cookie.
+2. `server.js` serves the site and those endpoints. Run `npm install` once,
+   then start it with `node server.js` (or `npm start`), optionally setting
+   `PORT`.
+3. Storage depends on `DATABASE_URL`:
+   - **Set:** accounts are rows in `wellbeing_users`, best scores in
+     `wellbeing_scores`, and the cookie secret in `wellbeing_meta`.
+   - **Not set:** accounts are stored in `data/users.json`, scores in
+     `data/scores.json`, and the cookie secret in `data/session-secret.json`.
 4. The API accepts a username (2–20 characters, letters/numbers/space/._-), a
    password (4–100 characters), an activity from the fixed list and a finite
    score between 0 and 1,000,000. Old demo names such as "Brave Otter" are
@@ -92,11 +115,12 @@ and one total ranking is shown to everyone.
 
 ### Hosting options
 
-- **Everything on one server (recommended):** upload the whole folder to a host
-  that runs Node with a persistent disk for the `data/` folder (a VPS, or a
-  platform with a persistent volume). Set `PORT` if the host asks for it. The
+- **Everything on one server + Neon (recommended):** upload the whole folder to
+  a host that runs Node, add a Neon project and set `DATABASE_URL` as described
+  above. Set `PORT` if the host asks for it. No persistent disk is needed. The
   site and API share an origin, so nothing else needs editing. Use HTTPS so the
-  sign-in cookie is secure.
+  sign-in cookie is secure. Without `DATABASE_URL`, mount a persistent disk and
+  set `DATA_DIR` instead.
 - **Pages kept static (GitHub Pages / Netlify) + API elsewhere:** deploy
   `server.js` separately and set all three endpoints in
   `js/leaderboard-config.js` to the full HTTPS URL of that server, e.g.
@@ -108,11 +132,13 @@ and one total ranking is shown to everyone.
 
 ### Keeping it kind
 
-- Check `data/users.json` and `data/scores.json` occasionally and remove
-  accounts or scores that break the rules; the board reloads from those files.
-- Back up the whole `data/` folder if you want to keep accounts and scores
-  across server rebuilds. Keep `session-secret.json` if you want people to stay
-  signed in after a restart; delete it to sign everyone out.
+- Check the `wellbeing_users` and `wellbeing_scores` tables occasionally (or
+  `data/users.json` and `data/scores.json` in JSON mode) and remove accounts or
+  scores that break the rules; the board reloads from storage.
+- With Neon, use its branches and backup features. In JSON mode, back up the
+  whole `data/` folder if you want to keep accounts and scores across server
+  rebuilds. In either mode, changing `SESSION_SECRET` (or removing the stored
+  secret) signs everyone out.
 - Remind students that their username is public on the board, so do not use a
   real name.
 
@@ -143,10 +169,10 @@ deploys. Also, the old static-file setup cannot run accounts: Render must run
    - Build command: `npm install` (there are no packages, but this is harmless)
    - Start command: `npm start`
    - It already sets `PORT`; `server.js` uses it automatically.
-3. Add a **Persistent Disk** mounted at `/data`, and add environment variable
-   `DATA_DIR=/data`. Without a persistent disk, every deploy or free-tier
-   restart wipes `users.json`, `scores.json` and the session secret, so
-   accounts and scores disappear. (Persistent disks require a paid Render plan.)
+3. Add environment variable `DATABASE_URL` with the Neon pooled connection
+   string. The tables are created on the next deploy, so no persistent disk is
+   needed. (Without `DATABASE_URL`, add a persistent disk at `/data` plus
+   `DATA_DIR=/data` instead; otherwise every restart wipes the JSON files.)
 4. Keep the friend's custom domain on this Web Service (Render → **Custom
    Domains**), and make sure it is `https://`.
 5. Test `https://their-domain/leaderboard.html`: sign up, then play a game and
@@ -184,7 +210,7 @@ work until an API server is added:
 - [ ] School leadership has seen the site and approved the wording.
 - [ ] The "not a mental health service" note on `mood.html` is kept.
 - [ ] The leaderboard explains that the username is public and real names should not be used.
-- [ ] Staff know who can moderate accounts in `data/users.json` and scores in `data/scores.json`.
+- [ ] Staff know who can moderate accounts and scores (Neon tables, or `data/users.json` and `data/scores.json` in JSON mode).
 - [ ] Privacy wording is accurate: only `wellbeingHub:` localStorage keys on device, plus username, password hash and best scores on the server.
 - [ ] The **Clear my data** button on `progress.html` has been tested.
 - [ ] Tested on a school laptop, a phone and the school's browser settings.

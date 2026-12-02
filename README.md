@@ -2,7 +2,7 @@
 
 A friendly, interactive website for a **Year 7–9 Wellbeing Passion Project** on the topic **Personal Strengths**, with one-time setup, level-based difficulty, daily quests, badges and streaks.
 
-Built as HTML + CSS + JavaScript with one tiny **zero-dependency Node server** for accounts and the shared leaderboard. No build step, no installs. The pages can be hosted for free on GitHub Pages, Netlify or similar; run the included server to turn on accounts and the global board.
+Built as HTML + CSS + JavaScript with one tiny **Node server** for accounts and the shared leaderboard. No build step. It stores data in local JSON files by default; set `DATABASE_URL` to use PostgreSQL (Neon) instead. The pages can be hosted for free on GitHub Pages, Netlify or similar; run the included server to turn on accounts and the global board.
 
 ---
 
@@ -20,9 +20,11 @@ Wellbeing CAT/
 ├── mood.html           # Mood check-in + gratitude jar
 ├── avatar.html         # CSS-drawn character creator + badge shelf
 ├── leaderboard.html    # Global leaderboard (real accounts only)
-├── server.js           # Zero-dependency static server + accounts + scores API
+├── server.js           # Static server + accounts + scores API (JSON or Postgres)
 ├── package.json        # `npm start` shortcut for the server
-├── data/               # Created at runtime: users.json, scores.json, session-secret.json
+├── package-lock.json   # Locked dependency versions
+├── .env.example        # Copy to .env and add DATABASE_URL
+├── data/               # JSON mode only: users.json, scores.json, session-secret.json
 ├── assets/
 │   ├── bemin-logo.png       # Official Bemin Secondary College logo (header + footer)
 │   └── bemin-favicon.png    # Official Bemin mark, resized for browser tabs
@@ -71,7 +73,30 @@ python3 -m http.server 8000
 
 Then visit <http://localhost:8000>.
 
-**Accounts + global leaderboard:** run `node server.js` (or `npm start`) and visit <http://localhost:3000/leaderboard.html>. Sign up with a username (that is exactly what appears on the board) and you join automatically. See **DEPLOYMENT.md** for hosting.
+**Accounts + global leaderboard:** run `npm install` once, then `node server.js` (or `npm start`) and visit <http://localhost:3000/leaderboard.html>. Sign up with a username (that is exactly what appears on the board) and you join automatically. See **DEPLOYMENT.md** for hosting.
+
+---
+
+## Connecting Neon PostgreSQL
+
+The server uses local JSON files unless `DATABASE_URL` is set. Add a Neon connection string and accounts, best scores and the session secret are stored in Postgres instead.
+
+1. Create a project at [neon.tech](https://neon.tech) and copy the **pooled** connection string (its host contains `-pooler`). It looks like `postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require`.
+2. Install the one dependency: `npm install`.
+3. Copy `.env.example` to `.env` and paste your string into `DATABASE_URL`. Or pass it directly:
+   ```bash
+   DATABASE_URL="postgresql://..." npm start
+   ```
+4. Start the server. On first run it creates the `wellbeing_users`, `wellbeing_scores` and `wellbeing_meta` tables automatically and logs `Storage: PostgreSQL via ...`.
+5. Check <http://localhost:3000/api/health>. It should return `{"ok":true,"storage":"postgres","database":"ok"}`.
+
+Notes:
+
+- Never commit `.env` — it is already in `.gitignore`.
+- The sign-in cookie is signed with a secret saved in `wellbeing_meta`. Set `SESSION_SECRET` to the same 32+ character value on every server instance if you run more than one.
+- On Render or another host, add `DATABASE_URL` in that service's **Environment** settings instead of using a persistent disk.
+- The database starts empty. Existing accounts in `data/users.json` are not copied automatically; remove `DATABASE_URL` to keep using JSON mode if you need them.
+- `PGSSL=no-verify` keeps TLS on but skips certificate checks for hosts Node does not trust. `PGSSL=disable` turns TLS off for a local database.
 
 ---
 

@@ -1,9 +1,15 @@
 /* ============================================================
-   Wellbeing Hub — tiny zero-dependency server
+   Wellbeing Hub — tiny Node server
 
    Serves the static site, real accounts and a global leaderboard.
    Only signed-in accounts are on the board. There are no demo
    players, bots or sample rows anywhere.
+
+   Storage:
+   - Set DATABASE_URL to a PostgreSQL / Neon connection string to
+     store accounts, sessions and scores in Postgres.
+   - With no DATABASE_URL, everything stays in local JSON files
+     under DATA_DIR (the original zero-dependency mode).
 
    Run with: node server.js   (or: npm start)
    ============================================================ */
@@ -14,11 +20,41 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
+// Tiny .env loader so `npm start` can read a local DATABASE_URL without
+// extra packages. Real environment variables always win. On Render/Neon/
+// Docker, set DATABASE_URL in the dashboard or command instead.
+function loadEnvFile(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (error) {
+    return;
+  }
+  text.split(/\r?\n/).forEach(function (line) {
+    const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!match || process.env[match[1]] !== undefined) return;
+    let value = match[2];
+    if (
+      (value.charAt(0) === "\"" && value.charAt(value.length - 1) === "\"") ||
+      (value.charAt(0) === "'" && value.charAt(value.length - 1) === "'")
+    ) {
+      value = value.slice(1, -1);
+    } else {
+      value = value.replace(/\s+#.*$/, "").trim();
+    }
+    process.env[match[1]] = value;
+  });
+}
+
+loadEnvFile(path.join(__dirname, ".env"));
+
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ROOT = __dirname;
-// Render / VPS: mount a persistent disk and set DATA_DIR=/data so accounts
-// and scores survive restarts and new deployments. Defaults to ./data.
+const DATABASE_URL = process.env.DATABASE_URL || "";
+const USE_DATABASE = Boolean(DATABASE_URL);
+// Render / VPS with no database: mount a persistent disk and set DATA_DIR=/data
+// so accounts and scores survive restarts and new deployments. Defaults to ./data.
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, "data");
 const SCORES_FILE = path.join(DATA_DIR, "scores.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
@@ -67,6 +103,34 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8"
 };
 
+const SCHEMA_SQL = [
+  `CREATE TABLE IF NOT EXISTS wellbeing_users (
+    id TEXT PRIMARY KEY,
+    username TEXT NOT NULL,
+    username_lower TEXT NOT NULL UNIQUE,
+    salt TEXT NOT NULL,
+    hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    joined_leaderboard_at TIMESTAMPTZ
+  )`,
+  `CREATE TABLE IF NOT EXISTS wellbeing_scores (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES wellbeing_users(id) ON DELETE CASCADE,
+    username TEXT NOT NULL,
+    activity TEXT NOT NULL,
+    score DOUBLE PRECISION NOT NULL,
+    points INTEGER NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, activity)
+  )`,
+  `CREATE INDEX IF NOT EXISTS wellbeing_scores_user_activity_idx
+    ON wellbeing_scores (user_id, activity)`,
+  `CREATE TABLE IF NOT EXISTS wellbeing_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`
+];
+
 function sendJSON(res, status, data) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
@@ -102,8 +166,9 @@ function serveStatic(req, res, pathname) {
   }
   if (relative.endsWith("/")) relative += "index.html";
 
-  // Never serve dotfiles (.git, .gitignore...), stored data or server code.
-  const blocked = ["data", "server.js", "package.json"];
+  // Never serve dotfiles (.env, .git, .gitignore...), stored data, dependencies
+  // or server code.
+  const blocked = ["data", "node_modules", "server.js", "package.json", "package-lock.json"];
   const segments = relative.split("/").filter(Boolean);
   if (
     segments.some(function (segment) {
@@ -122,7 +187,7 @@ function serveStatic(req, res, pathname) {
   serveFile(res, filePath);
 }
 
-/* ---------- Storage ---------- */
+/* ---------- Local JSON storage (used when DATABASE_URL is not set) ---------- */
 
 function readJSON(file, fallback) {
   try {
@@ -158,19 +223,287 @@ function writeUsers(users) {
   writeJSON(USERS_FILE, users);
 }
 
+/* ---------- PostgreSQL / Neon storage ---------- */
+
+let pool = null;
+
+function databaseSsl(url) {
+  if (process.env.PGSSL === "disable" || /[?&]sslmode=disable/.test(url)) return false;
+  let hostname = "";
+  try {
+    hostname = new URL(url).hostname;
+  } catch (error) {
+    // Fall through to the secure default.
+  }
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") return false;
+  if (process.env.PGSSL === "no-verify") return { rejectUnauthorized: false };
+  // Neon requires TLS. Verify the provider certificate by default; hosts with
+  // a CA chain that Node does not trust can set PGSSL=no-verify (still encrypted).
+  return { rejectUnauthorized: true };
+}
+
+function getPool() {
+  if (pool) return pool;
+  let pg;
+  try {
+    pg = require("pg");
+  } catch (error) {
+    throw new Error(
+      "DATABASE_URL is set but the 'pg' package is missing. Run: npm install"
+    );
+  }
+  pool = new pg.Pool({
+    connectionString: DATABASE_URL,
+    ssl: databaseSsl(DATABASE_URL),
+    max: Number(process.env.PG_POOL_MAX || 5),
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+    application_name: "wellbeing-hub"
+  });
+  // Idle clients can be dropped by the database or network; log instead of
+  // letting an unhandled 'error' event crash the process.
+  if (typeof pool.on === "function") {
+    pool.on("error", function (error) {
+      console.error("PostgreSQL pool error:", error.message);
+    });
+  }
+  return pool;
+}
+
+function mapUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    username: row.username,
+    salt: row.salt,
+    hash: row.hash,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+    joinedLeaderboardAt: row.joined_leaderboard_at
+      ? (row.joined_leaderboard_at instanceof Date
+        ? row.joined_leaderboard_at.toISOString()
+        : row.joined_leaderboard_at)
+      : null
+  };
+}
+
+function mapScore(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.user_id,
+    username: row.username,
+    activity: row.activity,
+    score: Number(row.score),
+    points: Number(row.points),
+    at: row.at instanceof Date ? row.at.toISOString() : row.at
+  };
+}
+
+async function findUser(username) {
+  const wanted = String(username || "").toLowerCase();
+  if (!USE_DATABASE) {
+    return readUsers().find(function (user) {
+      return typeof user.username === "string" && user.username.toLowerCase() === wanted;
+    }) || null;
+  }
+  const result = await getPool().query(
+    "SELECT * FROM wellbeing_users WHERE username_lower = $1",
+    [wanted]
+  );
+  return mapUser(result.rows[0]);
+}
+
+async function getUserById(id) {
+  if (!USE_DATABASE) {
+    return readUsers().find(function (user) { return user.id === id; }) || null;
+  }
+  const result = await getPool().query(
+    "SELECT * FROM wellbeing_users WHERE id = $1",
+    [id]
+  );
+  return mapUser(result.rows[0]);
+}
+
+async function createUser(user) {
+  if (!USE_DATABASE) {
+    const users = readUsers();
+    users.push(user);
+    writeUsers(users);
+    return user;
+  }
+  const result = await getPool().query(
+    `INSERT INTO wellbeing_users
+       (id, username, username_lower, salt, hash, created_at, joined_leaderboard_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING *`,
+    [
+      user.id,
+      user.username,
+      user.username.toLowerCase(),
+      user.salt,
+      user.hash,
+      user.createdAt,
+      user.joinedLeaderboardAt
+    ]
+  );
+  return mapUser(result.rows[0]);
+}
+
+async function markJoined(user) {
+  if (user.joinedLeaderboardAt) return user;
+  const joinedAt = new Date().toISOString();
+  if (!USE_DATABASE) {
+    user.joinedLeaderboardAt = joinedAt;
+    const users = readUsers();
+    const index = users.findIndex(function (item) { return item.id === user.id; });
+    if (index !== -1) {
+      users[index] = user;
+      writeUsers(users);
+    }
+    return user;
+  }
+  const result = await getPool().query(
+    `UPDATE wellbeing_users
+     SET joined_leaderboard_at = COALESCE(joined_leaderboard_at, $2)
+     WHERE id = $1
+     RETURNING *`,
+    [user.id, joinedAt]
+  );
+  return mapUser(result.rows[0]) || user;
+}
+
+async function listJoinedUsers() {
+  if (!USE_DATABASE) {
+    return readUsers().filter(function (item) {
+      return item && typeof item.id === "string" && item.joinedLeaderboardAt;
+    });
+  }
+  const result = await getPool().query(
+    `SELECT * FROM wellbeing_users
+     WHERE joined_leaderboard_at IS NOT NULL
+     ORDER BY username_lower`
+  );
+  return result.rows.map(mapUser);
+}
+
+async function listScores() {
+  if (!USE_DATABASE) return readRows();
+  const result = await getPool().query(
+    "SELECT * FROM wellbeing_scores ORDER BY at ASC"
+  );
+  return result.rows.map(mapScore);
+}
+
+async function getScore(userId, activity) {
+  if (!USE_DATABASE) {
+    return readRows().find(function (row) {
+      return row && row.userId === userId && row.activity === activity;
+    }) || null;
+  }
+  const result = await getPool().query(
+    "SELECT * FROM wellbeing_scores WHERE user_id = $1 AND activity = $2",
+    [userId, activity]
+  );
+  return mapScore(result.rows[0]);
+}
+
+async function saveScore(row, betterHigh) {
+  if (!USE_DATABASE) {
+    const rows = readRows();
+    const existing = rows.find(function (old) {
+      return old && old.userId === row.userId && old.activity === row.activity;
+    });
+    if (existing && !isBetter(row.activity, row.score, existing.score)) {
+      return { row: existing, updated: false };
+    }
+    const updatedRows = rows.filter(function (old) {
+      return !(old && old.userId === row.userId && old.activity === row.activity);
+    });
+    updatedRows.push(row);
+    writeRows(updatedRows);
+    return { row: row, updated: true };
+  }
+
+  // One statement keeps "only keep the best" correct even if two requests
+  // arrive at the same time.
+  const result = await getPool().query(
+    `INSERT INTO wellbeing_scores
+       (id, user_id, username, activity, score, points, at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (user_id, activity) DO UPDATE
+       SET id = EXCLUDED.id,
+           username = EXCLUDED.username,
+           score = EXCLUDED.score,
+           points = EXCLUDED.points,
+           at = EXCLUDED.at
+       WHERE ($8::boolean AND EXCLUDED.score > wellbeing_scores.score)
+          OR (NOT $8::boolean AND EXCLUDED.score < wellbeing_scores.score)
+     RETURNING *`,
+    [
+      row.id,
+      row.userId,
+      row.username,
+      row.activity,
+      row.score,
+      row.points,
+      row.at,
+      betterHigh
+    ]
+  );
+  const returned = mapScore(result.rows[0]);
+  // A successful insert/update returns the row we just sent. If the WHERE
+  // clause skipped the update, PostgreSQL returns nothing.
+  if (returned && returned.id === row.id) {
+    return { row: returned, updated: true };
+  }
+  const existing = returned || await getScore(row.userId, row.activity);
+  return { row: existing, updated: false };
+}
+
 /* ---------- Accounts, passwords and sessions ---------- */
 
 let cachedSecret = null;
 
-function sessionSecret() {
+async function sessionSecret() {
   if (cachedSecret) return cachedSecret;
-  const saved = readJSON(SECRET_FILE, null);
-  if (saved && typeof saved.value === "string" && saved.value.length >= 32) {
-    cachedSecret = saved.value;
+
+  if (process.env.SESSION_SECRET) {
+    // Any configured value works; hash it to a fixed 32-byte signing key.
+    cachedSecret = crypto.createHash("sha256").update(process.env.SESSION_SECRET).digest("hex");
     return cachedSecret;
   }
-  cachedSecret = crypto.randomBytes(32).toString("hex");
-  writeJSON(SECRET_FILE, { value: cachedSecret });
+
+  if (!USE_DATABASE) {
+    const saved = readJSON(SECRET_FILE, null);
+    if (saved && typeof saved.value === "string" && saved.value.length >= 32) {
+      cachedSecret = saved.value;
+      return cachedSecret;
+    }
+    cachedSecret = crypto.randomBytes(32).toString("hex");
+    writeJSON(SECRET_FILE, { value: cachedSecret });
+    return cachedSecret;
+  }
+
+  const found = await getPool().query(
+    "SELECT value FROM wellbeing_meta WHERE key = $1",
+    ["session_secret"]
+  );
+  if (found.rows.length && String(found.rows[0].value).length >= 32) {
+    cachedSecret = found.rows[0].value;
+    return cachedSecret;
+  }
+
+  const generated = crypto.randomBytes(32).toString("hex");
+  await getPool().query(
+    `INSERT INTO wellbeing_meta (key, value) VALUES ($1, $2)
+     ON CONFLICT (key) DO NOTHING`,
+    ["session_secret", generated]
+  );
+  const again = await getPool().query(
+    "SELECT value FROM wellbeing_meta WHERE key = $1",
+    ["session_secret"]
+  );
+  cachedSecret = again.rows[0].value;
   return cachedSecret;
 }
 
@@ -205,25 +538,6 @@ function publicUser(user) {
   };
 }
 
-function findUser(username) {
-  const wanted = String(username || "").toLowerCase();
-  return readUsers().find(function (user) {
-    return typeof user.username === "string" && user.username.toLowerCase() === wanted;
-  }) || null;
-}
-
-function ensureJoined(user) {
-  if (user.joinedLeaderboardAt) return user;
-  user.joinedLeaderboardAt = new Date().toISOString();
-  const users = readUsers();
-  const index = users.findIndex(function (item) { return item.id === user.id; });
-  if (index !== -1) {
-    users[index] = user;
-    writeUsers(users);
-  }
-  return user;
-}
-
 function readCookies(header) {
   const cookies = {};
   String(header || "").split(";").forEach(function (part) {
@@ -240,13 +554,13 @@ function readCookies(header) {
   return cookies;
 }
 
-function createSession(user) {
+async function createSession(user) {
   const payload = Buffer.from(JSON.stringify({
     uid: user.id,
     exp: Date.now() + SESSION_MAX_AGE
   })).toString("base64url");
   const signature = crypto
-    .createHmac("sha256", sessionSecret())
+    .createHmac("sha256", await sessionSecret())
     .update(payload)
     .digest("base64url");
   return payload + "." + signature;
@@ -282,14 +596,14 @@ function clearSession(res, crossSite) {
   res.setHeader("Set-Cookie", COOKIE_NAME + "=; " + cookieFlags(crossSite).replace(/Max-Age=\d+/, "Max-Age=0"));
 }
 
-function currentUser(req) {
+async function currentUser(req) {
   const token = readCookies(req.headers.cookie)[COOKIE_NAME];
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
 
   const expected = crypto
-    .createHmac("sha256", sessionSecret())
+    .createHmac("sha256", await sessionSecret())
     .update(parts[0])
     .digest("base64url");
   if (!safeEqualStrings(expected, parts[1])) return null;
@@ -308,7 +622,7 @@ function currentUser(req) {
   ) {
     return null;
   }
-  return readUsers().find(function (user) { return user.id === payload.uid; }) || null;
+  return getUserById(payload.uid);
 }
 
 /* ---------- Rate limiting ---------- */
@@ -367,6 +681,15 @@ function readBody(req, callback) {
   });
 }
 
+function readJSONBody(req) {
+  return new Promise(function (resolve, reject) {
+    readBody(req, function (error, body) {
+      if (error) reject(error);
+      else resolve(body);
+    });
+  });
+}
+
 function isBetter(activity, score, currentBest) {
   if (typeof currentBest !== "number" || !Number.isFinite(currentBest)) return true;
   return BETTER_HIGH.has(activity) ? score > currentBest : score < currentBest;
@@ -384,9 +707,9 @@ function pointsFor(activity, score) {
 
 /* ---------- Score API ---------- */
 
-function handleScores(req, res, user) {
+async function handleScores(req, res, user) {
   if (req.method === "GET") {
-    sendJSON(res, 200, { rows: readRows() });
+    sendJSON(res, 200, { rows: await listScores() });
     return;
   }
 
@@ -406,67 +729,56 @@ function handleScores(req, res, user) {
     return;
   }
 
-  readBody(req, function (error, body) {
-    if (error) {
-      sendJSON(res, error.message === "Body too large" ? 413 : 400, {
-        error: "Invalid score"
-      });
-      return;
-    }
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      sendJSON(res, 400, { error: "Invalid score" });
-      return;
-    }
+  let body;
+  try {
+    body = await readJSONBody(req);
+  } catch (error) {
+    sendJSON(res, error.message === "Body too large" ? 413 : 400, {
+      error: "Invalid score"
+    });
+    return;
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    sendJSON(res, 400, { error: "Invalid score" });
+    return;
+  }
 
-    const activity = body.activity;
-    const score = body.score;
-    if (
-      !ACTIVITY_IDS.has(activity) ||
-      typeof score !== "number" ||
-      !Number.isFinite(score) ||
-      score < 0 ||
-      score > 1000000
-    ) {
-      sendJSON(res, 400, { error: "Invalid score" });
-      return;
-    }
+  const activity = body.activity;
+  const score = body.score;
+  if (
+    !ACTIVITY_IDS.has(activity) ||
+    typeof score !== "number" ||
+    !Number.isFinite(score) ||
+    score < 0 ||
+    score > 1000000
+  ) {
+    sendJSON(res, 400, { error: "Invalid score" });
+    return;
+  }
 
-    try {
-      const rows = readRows();
-      const existing = rows.find(function (row) {
-        return row && row.userId === user.id && row.activity === activity;
-      });
-      if (existing && !isBetter(activity, score, existing.score)) {
-        sendJSON(res, 200, { ok: true, row: existing, updated: false });
-        return;
-      }
+  const validDate = typeof body.at === "string" && !isNaN(Date.parse(body.at));
+  const row = {
+    id: crypto.randomBytes(9).toString("hex"),
+    userId: user.id,
+    username: user.username,
+    activity: activity,
+    score: score,
+    points: pointsFor(activity, score),
+    at: validDate ? new Date(body.at).toISOString() : new Date().toISOString()
+  };
 
-      const validDate = typeof body.at === "string" && !isNaN(Date.parse(body.at));
-      const row = {
-        id: crypto.randomBytes(9).toString("hex"),
-        userId: user.id,
-        username: user.username,
-        activity: activity,
-        score: score,
-        points: pointsFor(activity, score),
-        at: validDate ? new Date(body.at).toISOString() : new Date().toISOString()
-      };
-
-      const updatedRows = rows.filter(function (old) {
-        return !(old && old.userId === user.id && old.activity === activity);
-      });
-      updatedRows.push(row);
-      writeRows(updatedRows);
-      sendJSON(res, 200, { ok: true, row: row, updated: true });
-    } catch (storageError) {
-      sendJSON(res, 500, { error: "Could not save score" });
-    }
-  });
+  try {
+    const result = await saveScore(row, BETTER_HIGH.has(activity));
+    sendJSON(res, 200, { ok: true, row: result.row, updated: result.updated });
+  } catch (storageError) {
+    console.error("Could not save score:", storageError.message);
+    sendJSON(res, 500, { error: "Could not save score" });
+  }
 }
 
 /* ---------- Account + leaderboard API ---------- */
 
-function handleLeaderboard(req, res, user) {
+async function handleLeaderboard(req, res, user) {
   if (req.method !== "GET") {
     sendJSON(res, 405, { error: "Method not allowed" });
     return;
@@ -475,11 +787,9 @@ function handleLeaderboard(req, res, user) {
   try {
     // Only accounts that joined appear. Scores without a userId are ignored,
     // so old alias-based rows and demo data can never show up on the board.
-    const users = readUsers().filter(function (item) {
-      return item && typeof item.id === "string" && item.joinedLeaderboardAt;
-    });
+    const users = await listJoinedUsers();
     const bests = new Map();
-    readRows().forEach(function (row) {
+    (await listScores()).forEach(function (row) {
       if (
         !row ||
         typeof row.userId !== "string" ||
@@ -528,12 +838,13 @@ function handleLeaderboard(req, res, user) {
       updatedAt: new Date().toISOString()
     });
   } catch (error) {
+    console.error("Could not load leaderboard:", error.message);
     sendJSON(res, 500, { error: "Could not load leaderboard" });
   }
 }
 
-function handleAuth(req, res, pathname) {
-  const user = currentUser(req);
+async function handleAuth(req, res, pathname) {
+  const user = await currentUser(req);
 
   if (pathname === "/api/me") {
     if (req.method !== "GET") {
@@ -545,7 +856,7 @@ function handleAuth(req, res, pathname) {
   }
 
   if (pathname === "/api/leaderboard") {
-    handleLeaderboard(req, res, user);
+    await handleLeaderboard(req, res, user);
     return;
   }
 
@@ -568,66 +879,95 @@ function handleAuth(req, res, pathname) {
     return true;
   }
 
-  readBody(req, function (error, body) {
-    if (error) {
-      sendJSON(res, 400, { error: "Invalid details" });
-      return;
-    }
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      sendJSON(res, 400, { error: "Invalid details" });
-      return;
-    }
+  let body;
+  try {
+    body = await readJSONBody(req);
+  } catch (error) {
+    sendJSON(res, 400, { error: "Invalid details" });
+    return;
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    sendJSON(res, 400, { error: "Invalid details" });
+    return;
+  }
 
-    const username = cleanUsername(body.username);
-    const password = typeof body.password === "string" ? body.password : "";
-    if (!username || password.length < 4 || password.length > 100) {
-      sendJSON(res, 400, {
-        error: "Use a username (2–20 characters) and a password of at least 4 characters."
-      });
-      return;
-    }
+  const username = cleanUsername(body.username);
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!username || password.length < 4 || password.length > 100) {
+    sendJSON(res, 400, {
+      error: "Use a username (2–20 characters) and a password of at least 4 characters."
+    });
+    return;
+  }
 
-    try {
-      if (pathname === "/api/register") {
-        if (findUser(username)) {
+  try {
+    if (pathname === "/api/register") {
+      if (await findUser(username)) {
+        sendJSON(res, 409, { error: "That username is taken — try another one." });
+        return;
+      }
+      const salt = crypto.randomBytes(16).toString("hex");
+      const created = {
+        id: crypto.randomBytes(9).toString("hex"),
+        username: username,
+        salt: salt,
+        hash: hashPassword(password, salt),
+        createdAt: new Date().toISOString(),
+        joinedLeaderboardAt: new Date().toISOString()
+      };
+      try {
+        await createUser(created);
+      } catch (error) {
+        // Unique violation from a simultaneous sign-up with the same name.
+        if (error && error.code === "23505") {
           sendJSON(res, 409, { error: "That username is taken — try another one." });
           return;
         }
-        const salt = crypto.randomBytes(16).toString("hex");
-        const created = {
-          id: crypto.randomBytes(9).toString("hex"),
-          username: username,
-          salt: salt,
-          hash: hashPassword(password, salt),
-          createdAt: new Date().toISOString(),
-          joinedLeaderboardAt: new Date().toISOString()
-        };
-        const users = readUsers();
-        users.push(created);
-        writeUsers(users);
-        sendSession(res, createSession(created), isCrossSite(req));
-        sendJSON(res, 200, { ok: true, user: publicUser(created) });
-        return;
+        throw error;
       }
-
-      const found = findUser(username);
-      if (!found || !safeEqualStrings(found.hash, hashPassword(password, found.salt))) {
-        sendJSON(res, 401, { error: "Wrong username or password." });
-        return;
-      }
-      const joined = ensureJoined(found);
-      sendSession(res, createSession(joined), isCrossSite(req));
-      sendJSON(res, 200, { ok: true, user: publicUser(joined) });
-    } catch (storageError) {
-      sendJSON(res, 500, { error: "Could not save account" });
+      sendSession(res, await createSession(created), isCrossSite(req));
+      sendJSON(res, 200, { ok: true, user: publicUser(created) });
+      return;
     }
-  });
-  return true;
+
+    const found = await findUser(username);
+    if (!found || !safeEqualStrings(found.hash, hashPassword(password, found.salt))) {
+      sendJSON(res, 401, { error: "Wrong username or password." });
+      return;
+    }
+    const joined = await markJoined(found);
+    sendSession(res, await createSession(joined), isCrossSite(req));
+    sendJSON(res, 200, { ok: true, user: publicUser(joined) });
+  } catch (storageError) {
+    console.error("Could not save account:", storageError.message);
+    sendJSON(res, 500, { error: "Could not save account" });
+  }
 }
 
 /* ---------- Server ---------- */
 
-const server = http.createServer(function (req, res) {
+async function initStorage() {
+  if (!USE_DATABASE) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    console.log("Storage: local JSON files in " + DATA_DIR);
+    console.log("         Set DATABASE_URL to use PostgreSQL/Neon instead.");
+    return;
+  }
+  const host = (function () {
+    try {
+      return new URL(DATABASE_URL).host;
+    } catch (error) {
+      return "DATABASE_URL";
+    }
+  })();
+  console.log("Storage: PostgreSQL via " + host);
+  for (const statement of SCHEMA_SQL) {
+    await getPool().query(statement);
+  }
+  console.log("Storage: tables ready (wellbeing_users, wellbeing_scores, wellbeing_meta)");
+}
+
+const server = http.createServer(async function (req, res) {
   // Echo the browser's origin so sign-in works if the API is hosted
   // separately. Same-origin hosting is the normal setup.
   const origin = req.headers.origin;
@@ -653,33 +993,72 @@ const server = http.createServer(function (req, res) {
     return;
   }
 
-  if (pathname === "/api/scores") {
-    handleScores(req, res, currentUser(req));
-    return;
-  }
-  if (
-    pathname === "/api/me" ||
-    pathname === "/api/leaderboard" ||
-    pathname === "/api/register" ||
-    pathname === "/api/login" ||
-    pathname === "/api/logout"
-  ) {
-    handleAuth(req, res, pathname);
-    return;
-  }
-  if (pathname === "/api/health" && req.method === "GET") {
-    sendJSON(res, 200, { ok: true });
-    return;
-  }
-  if (pathname.startsWith("/api/")) {
-    sendJSON(res, 404, { error: "Not found" });
-    return;
-  }
+  try {
+    if (pathname === "/api/scores") {
+      await handleScores(req, res, await currentUser(req));
+      return;
+    }
+    if (
+      pathname === "/api/me" ||
+      pathname === "/api/leaderboard" ||
+      pathname === "/api/register" ||
+      pathname === "/api/login" ||
+      pathname === "/api/logout"
+    ) {
+      await handleAuth(req, res, pathname);
+      return;
+    }
+    if (pathname === "/api/health" && req.method === "GET") {
+      let database = "not-configured";
+      if (USE_DATABASE) {
+        try {
+          await getPool().query("SELECT 1");
+          database = "ok";
+        } catch (error) {
+          database = "unavailable";
+        }
+      }
+      sendJSON(res, 200, { ok: true, storage: USE_DATABASE ? "postgres" : "json", database: database });
+      return;
+    }
+    if (pathname.startsWith("/api/")) {
+      sendJSON(res, 404, { error: "Not found" });
+      return;
+    }
 
-  serveStatic(req, res, pathname);
+    serveStatic(req, res, pathname);
+  } catch (error) {
+    console.error("Request failed:", error.stack || error.message);
+    if (!res.headersSent) sendJSON(res, 500, { error: "Something went wrong" });
+    else res.end();
+  }
 });
 
-server.listen(PORT, HOST, function () {
-  console.log("Wellbeing Hub is running at http://localhost:" + PORT);
-  console.log("Accounts + global leaderboard API: /api/me · /api/leaderboard · /api/scores");
+function start() {
+  return initStorage().then(function () {
+    server.listen(PORT, HOST, function () {
+      console.log("Wellbeing Hub is running at http://localhost:" + PORT);
+      console.log("Accounts + global leaderboard API: /api/me · /api/leaderboard · /api/scores");
+    });
+  });
+}
+
+function shutdown(signal) {
+  console.log("\n" + signal + " received — shutting down.");
+  server.close(function () {
+    if (!pool) {
+      process.exit(0);
+      return;
+    }
+    pool.end().then(function () { process.exit(0); }, function () { process.exit(0); });
+  });
+}
+
+process.on("SIGTERM", function () { shutdown("SIGTERM"); });
+process.on("SIGINT", function () { shutdown("SIGINT"); });
+
+start().catch(function (error) {
+  console.error("Could not start Wellbeing Hub:", error.message);
+  console.error("Check DATABASE_URL and that the database is reachable.");
+  process.exit(1);
 });
