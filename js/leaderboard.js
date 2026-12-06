@@ -63,8 +63,8 @@
       (error
         ? "Please try again in a moment. (" + esc(error) + ")"
         : signedIn
-          ? "Everyone who signs up is on the board. Your best scores from every activity are added automatically — the player with the most total points is first for everyone."
-          : "Create an account with a username you choose and you join the board automatically. No sample players, bots or fake names — only real accounts.") +
+          ? "Your best scores from every activity are added automatically. Signing out hides you from the board until you sign back in — your points are saved and picked up right where you left off."
+          : "Create an account with a username you choose and you join the board automatically. Signing out takes you off the board until you return. No sample players, bots or fake names — only real accounts.") +
       "</p></div>";
   }
 
@@ -126,7 +126,8 @@
       '<div class="board-actions">' +
       '<button class="btn btn--ghost" type="button" id="board-sync">Refresh my scores ↻</button>' +
       '<button class="btn btn--ghost" type="button" id="board-signout">Sign out</button>' +
-      "</div>";
+      "</div>" +
+      '<p class="board-note">Signing out takes you off the board. Your points are kept and return when you sign back in.</p>';
   }
 
   function renderPoints() {

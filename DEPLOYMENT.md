@@ -68,7 +68,10 @@ system fonts. You can remove the three font `<link>` tags in each HTML file.
 The leaderboard is shared worldwide and shows **only real accounts**. There are
 no demo rows, bots, aliases or anonymous scores. Signing up puts a username on
 the board immediately; best scores from all 13 activities sync automatically
-and one total ranking is shown to everyone.
+and one total ranking is shown to everyone. Signing out removes that player from
+the board without deleting their scores — signing back in restores the same
+points exactly where they left off. Local progress is stored per account, so a
+brand-new account made on the same device starts at zero.
 
 ### Database setup (Neon, recommended)
 
@@ -234,6 +237,7 @@ Tick through these in the browser:
 5. Mood: save a check-in and a gratitude note, refresh — both survive.
 6. Avatar: change options, save, refresh — look survives and badge shelf updates.
 7. Leaderboard: create an account with a username; it appears immediately with 0 points. Play a game in another tab and the score appears on the board without pressing publish. Sign in as the same user on a second device — the same total appears.
-8. Progress page shows all of the above and **Clear my data** resets local data.
+8. Sign out: the account disappears from the board. Sign back in: it returns with exactly the same points. Create a brand-new account on the same device: it starts at 0, not with the previous account's points.
+9. Progress page shows all of the above and **Clear my data** resets local data.
 
 Only the username, a password hash and best scores are sent to the leaderboard server. Everything else stays on the device.

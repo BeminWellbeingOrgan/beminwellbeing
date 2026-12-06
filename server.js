@@ -122,8 +122,13 @@ const SCHEMA_SQL = [
     salt TEXT NOT NULL,
     hash TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    joined_leaderboard_at TIMESTAMPTZ
+    joined_leaderboard_at TIMESTAMPTZ,
+    on_leaderboard BOOLEAN NOT NULL DEFAULT TRUE
   )`,
+  // Existing databases from before the sign-out flag keep working: accounts
+  // that were already there stay on the board until they choose to sign out.
+  `ALTER TABLE wellbeing_users
+     ADD COLUMN IF NOT EXISTS on_leaderboard BOOLEAN NOT NULL DEFAULT TRUE`,
   `CREATE TABLE IF NOT EXISTS wellbeing_scores (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES wellbeing_users(id) ON DELETE CASCADE,
@@ -293,7 +298,8 @@ function mapUser(row) {
       ? (row.joined_leaderboard_at instanceof Date
         ? row.joined_leaderboard_at.toISOString()
         : row.joined_leaderboard_at)
-      : null
+      : null,
+    onLeaderboard: row.on_leaderboard !== false
   };
 }
 
@@ -344,8 +350,8 @@ async function createUser(user) {
   }
   const result = await getPool().query(
     `INSERT INTO wellbeing_users
-       (id, username, username_lower, salt, hash, created_at, joined_leaderboard_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
+       (id, username, username_lower, salt, hash, created_at, joined_leaderboard_at, on_leaderboard)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING *`,
     [
       user.id,
@@ -354,17 +360,20 @@ async function createUser(user) {
       user.salt,
       user.hash,
       user.createdAt,
-      user.joinedLeaderboardAt
+      user.joinedLeaderboardAt,
+      user.onLeaderboard !== false
     ]
   );
   return mapUser(result.rows[0]);
 }
 
+// Signing in puts the account back on the board. Progress is never deleted, so
+// a returning player keeps exactly the points they had when they left.
 async function markJoined(user) {
-  if (user.joinedLeaderboardAt) return user;
   const joinedAt = new Date().toISOString();
   if (!USE_DATABASE) {
-    user.joinedLeaderboardAt = joinedAt;
+    user.joinedLeaderboardAt = user.joinedLeaderboardAt || joinedAt;
+    user.onLeaderboard = true;
     const users = readUsers();
     const index = users.findIndex(function (item) { return item.id === user.id; });
     if (index !== -1) {
@@ -375,7 +384,8 @@ async function markJoined(user) {
   }
   const result = await getPool().query(
     `UPDATE wellbeing_users
-     SET joined_leaderboard_at = COALESCE(joined_leaderboard_at, $2)
+     SET joined_leaderboard_at = COALESCE(joined_leaderboard_at, $2),
+         on_leaderboard = TRUE
      WHERE id = $1
      RETURNING *`,
     [user.id, joinedAt]
@@ -383,15 +393,33 @@ async function markJoined(user) {
   return mapUser(result.rows[0]) || user;
 }
 
-// Every account is on the board. Registration and sign-in mark an account as
-// joined, but this also covers accounts created before that flag existed, so a
-// player can never sign in and then be missing from the leaderboard.
+// Signing out hides the account from the board without touching its scores.
+async function leaveLeaderboard(user) {
+  if (!user) return;
+  if (!USE_DATABASE) {
+    const users = readUsers();
+    const index = users.findIndex(function (item) { return item.id === user.id; });
+    if (index !== -1) {
+      users[index].onLeaderboard = false;
+      writeUsers(users);
+    }
+    return;
+  }
+  await getPool().query(
+    "UPDATE wellbeing_users SET on_leaderboard = FALSE WHERE id = $1",
+    [user.id]
+  );
+}
+
+// Only accounts that are currently signed in appear on the board. Registration
+// and sign-in mark an account as joined; signing out removes it until next time.
 async function listAllUsers() {
   function isRealAccount(item) {
     return !!(
       item &&
       typeof item.id === "string" &&
       typeof item.username === "string" &&
+      item.onLeaderboard !== false &&
       !OLD_DEMO_NAMES.has(item.username.toLowerCase())
     );
   }
@@ -401,6 +429,7 @@ async function listAllUsers() {
   }
   const result = await getPool().query(
     `SELECT * FROM wellbeing_users
+     WHERE on_leaderboard = TRUE
      ORDER BY username_lower`
   );
   return result.rows.map(mapUser).filter(isRealAccount);
@@ -914,6 +943,13 @@ async function handleAuth(req, res, pathname) {
   }
 
   if (pathname === "/api/logout") {
+    // Remove the player from the global board but keep every score, so
+    // signing back in restores them exactly where they left off.
+    try {
+      await leaveLeaderboard(user);
+    } catch (storageError) {
+      console.error("Could not update leaderboard visibility:", storageError.message);
+    }
     clearSession(res, isCrossSite(req));
     sendJSON(res, 200, { ok: true });
     return;
@@ -961,7 +997,8 @@ async function handleAuth(req, res, pathname) {
         salt: salt,
         hash: hashPassword(password, salt),
         createdAt: new Date().toISOString(),
-        joinedLeaderboardAt: new Date().toISOString()
+        joinedLeaderboardAt: new Date().toISOString(),
+        onLeaderboard: true
       };
       try {
         await createUser(created);

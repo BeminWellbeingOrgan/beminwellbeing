@@ -148,7 +148,7 @@ Notes:
 | Kindness Bingo | A fresh 5 × 5 card of 24 real-world kind missions plus a free centre. Detect rows, columns and diagonals; stamps and total kind acts are saved. |
 | Mood &amp; Gratitude | Five daily mood choices with gentle ideas, a 7-day check-in strip and a private gratitude jar. Includes a clear "not a mental health service" note. |
 | My Character | A CSS-drawn character with skin, hair, eyes, outfit, accessory and background choices. Earned badges appear on the character's shelf. |
-| Leaderboard | **Global board for real accounts only.** Create a username to join; best scores from all 13 activities are added automatically and the player with the most total points is first for everyone. |
+| Leaderboard | **Global board for real accounts only.** Create a username to join; best scores from all 13 activities are added automatically and the player with the most total points is first for everyone. Signing out hides you from the board while keeping your points for next time, and a new account on the same device always starts at zero. |
 | More badges | More achievements for the new games, bingo lines, gratitude, check-ins, character and leaderboard scores. The journey now has 12 steps. |
 
 Local activity data stays on the device. The only server data is your username, a password hash, and the best score from each activity you play after signing in. See **DEPLOYMENT.md** before putting it on the school website.
@@ -180,7 +180,7 @@ Reusable classes you can use on any new page:
 
 ## Privacy promise
 
-The setup screen asks for a first name, age, year level and interests. These are stored only in the browser's `localStorage`, with keys prefixed `wellbeingHub:` via `WellbeingHub.storage`. Nothing from the setup screen or surveys is sent anywhere. The leaderboard account stores only a username, a salted password hash and best scores — never a real name, age, year group or answer. The **Clear my data** button on the Progress page deletes local saved values and cannot be undone.
+The setup screen asks for a first name, age, year level and interests. These are stored only in the browser's `localStorage`, with keys prefixed `wellbeingHub:` via `WellbeingHub.storage`. Local progress is scoped to the signed-in account (`wellbeingHub:u:<account id>:...`), so switching accounts on one device never shares points or profile details. Nothing from the setup screen or surveys is sent anywhere. The leaderboard account stores only a username, a salted password hash and best scores — never a real name, age, year group or answer. The **Clear my data** button on the Progress page deletes local saved values and cannot be undone.
 
 ---
 

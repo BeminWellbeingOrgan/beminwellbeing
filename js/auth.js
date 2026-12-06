@@ -51,6 +51,16 @@
     hub.storage.remove(TOKEN_KEY);
   }
 
+  // Point local progress storage at the signed-in account. Signing out only
+  // hides the player from the board; their saved progress stays in their own
+  // space so it is still there when they come back.
+  function useAccount(user) {
+    currentUser = user || null;
+    if (hub.storage && typeof hub.storage.setScope === "function") {
+      hub.storage.setScope(currentUser);
+    }
+  }
+
   function allowPromptAgain() {
     try {
       window.sessionStorage.removeItem(PROMPT_KEY);
@@ -187,7 +197,19 @@
         body: JSON.stringify({ username: username, password: password })
       }).then(function (data) {
         authRevision += 1;
-        currentUser = data.user;
+        if (isJoin) {
+          // A new account starts at zero, even when another account was used
+          // on this device before it.
+          if (hub.storage && typeof hub.storage.dropLegacy === "function") {
+            hub.storage.dropLegacy();
+          }
+        }
+        useAccount(data.user);
+        if (!isJoin && hub.storage && typeof hub.storage.claimLegacy === "function") {
+          // Returning players keep the progress that was saved before accounts
+          // had their own storage space.
+          hub.storage.claimLegacy(currentUser);
+        }
         remember(currentUser, data.token);
         close();
         hub.showToast(isJoin ? "You're on the leaderboard! 🏆" : "Welcome back, " + currentUser.username + "!", "success");
@@ -325,7 +347,12 @@
   function signOut() {
     return api(LOGOUT_URL, { method: "POST" }).then(function () {
       authRevision += 1;
-      currentUser = null;
+      // Remove any signed-out leftovers so the next new account starts fresh,
+      // then leave this account's own saved progress untouched.
+      if (hub.storage && typeof hub.storage.dropLegacy === "function") {
+        hub.storage.dropLegacy();
+      }
+      useAccount(null);
       forget();
       allowPromptAgain();
       hub.showToast("Signed out. See you soon!", "info");
@@ -352,7 +379,10 @@
   // while the server confirms or clears the session.
   var cachedUser = rememberedUser();
   if (cachedUser) {
-    currentUser = cachedUser;
+    useAccount(cachedUser);
+    if (hub.storage && typeof hub.storage.claimLegacy === "function") {
+      hub.storage.claimLegacy(currentUser);
+    }
   }
 
   var revisionAtLoad = authRevision;
@@ -361,8 +391,11 @@
     // A sign-in/out happened while this request was in flight — ignore it.
     if (revisionAtLoad !== authRevision) return;
 
-    currentUser = data.user || null;
+    useAccount(data.user || null);
     if (currentUser) {
+      if (hub.storage && typeof hub.storage.claimLegacy === "function") {
+        hub.storage.claimLegacy(currentUser);
+      }
       remember(currentUser, data.token || rememberedToken());
     } else {
       forget();
@@ -384,7 +417,10 @@
   window.addEventListener("storage", function (event) {
     if (event.key !== "wellbeingHub:" + USER_KEY && event.key !== "wellbeingHub:" + TOKEN_KEY) return;
     authRevision += 1;
-    currentUser = rememberedUser();
+    useAccount(rememberedUser());
+    if (currentUser && hub.storage && typeof hub.storage.claimLegacy === "function") {
+      hub.storage.claimLegacy(currentUser);
+    }
     document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
   });
 })();

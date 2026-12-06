@@ -267,33 +267,89 @@
 
   /* Private-by-design storage.
      Everything is saved on THIS device only, with a shared prefix so the
-     Progress page can read results from every feature later on. */
+     Progress page can read results from every feature later on.
+
+     Progress belongs to an account, not to the device. Once someone is
+     signed in their data is stored under "u:<account id>:", so signing out
+     and creating a new account on the same device starts that account at
+     zero. A returning account gets its own saved progress back. */
   var PREFIX = "wellbeingHub:";
+  var SCOPE_PREFIX = "u:";
+
+  // These keys describe the browser session rather than a player's progress.
+  var GLOBAL_KEYS = {
+    authUser: true,
+    authToken: true,
+    leaderboardSynced: true
+  };
+
+  var currentScope = null; // null when signed out, otherwise "u:<id>:"
+
+  function rawGet(physicalKey) {
+    try {
+      return window.localStorage.getItem(physicalKey);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function rawSet(physicalKey, value) {
+    try {
+      window.localStorage.setItem(physicalKey, value);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function rawRemove(physicalKey) {
+    try {
+      window.localStorage.removeItem(physicalKey);
+    } catch (error) {
+      /* Storage may be disabled — fail quietly. */
+    }
+  }
+
+  function physicalKey(key) {
+    if (!currentScope || GLOBAL_KEYS[key]) return PREFIX + key;
+    return PREFIX + currentScope + key;
+  }
+
+  function isScopedKey(rest) {
+    return rest.indexOf(SCOPE_PREFIX) === 0;
+  }
+
+  // Progress saved before accounts were scoped lives at the old unscoped keys.
+  function legacyKeys() {
+    var keys = [];
+    try {
+      Object.keys(window.localStorage).forEach(function (key) {
+        if (key.indexOf(PREFIX) !== 0) return;
+        var rest = key.slice(PREFIX.length);
+        if (GLOBAL_KEYS[rest] || isScopedKey(rest)) return;
+        keys.push(rest);
+      });
+    } catch (error) {
+      /* Storage may be disabled — fail quietly. */
+    }
+    return keys;
+  }
 
   var storage = {
     get: function (key, fallback) {
+      var raw = rawGet(physicalKey(key));
+      if (raw === null) return fallback === undefined ? null : fallback;
       try {
-        var raw = window.localStorage.getItem(PREFIX + key);
-        if (raw === null) return fallback === undefined ? null : fallback;
         return JSON.parse(raw);
       } catch (error) {
         return fallback === undefined ? null : fallback;
       }
     },
     set: function (key, value) {
-      try {
-        window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
-        return true;
-      } catch (error) {
-        return false;
-      }
+      return rawSet(physicalKey(key), JSON.stringify(value));
     },
     remove: function (key) {
-      try {
-        window.localStorage.removeItem(PREFIX + key);
-      } catch (error) {
-        /* Storage may be disabled — fail quietly. */
-      }
+      rawRemove(physicalKey(key));
     },
     clearAll: function () {
       try {
@@ -304,11 +360,49 @@
           .forEach(function (key) {
             window.localStorage.removeItem(key);
           });
+        currentScope = null;
       } catch (error) {
         /* Storage may be disabled — fail quietly. */
       }
+    },
+    // Point the storage helper at an account (or back at signed-out storage).
+    setScope: function (user) {
+      var id = typeof user === "string" ? user : user && user.id;
+      currentScope = id ? SCOPE_PREFIX + id + ":" : null;
+    },
+    // Move data from the old device-wide keys into this account's own space.
+    // Anything the account already saved wins, so this can never overwrite
+    // real progress.
+    claimLegacy: function (user) {
+      var id = typeof user === "string" ? user : user && user.id;
+      if (!id) return;
+      var target = SCOPE_PREFIX + id + ":";
+      legacyKeys().forEach(function (rest) {
+        var from = PREFIX + rest;
+        var to = PREFIX + target + rest;
+        if (rawGet(to) === null) {
+          var value = rawGet(from);
+          if (value !== null) rawSet(to, value);
+        }
+        rawRemove(from);
+      });
+    },
+    // A brand-new account must never inherit another player's device data.
+    dropLegacy: function () {
+      legacyKeys().forEach(function (rest) {
+        rawRemove(PREFIX + rest);
+      });
     }
   };
+
+  // The cached account lets every page use the right storage space from the
+  // very first script, before /api/me has answered.
+  (function initStorageScope() {
+    var cached = storage.get("authUser", null);
+    if (!cached || !cached.id) return;
+    storage.setScope(cached.id);
+    storage.claimLegacy(cached.id);
+  })();
 
   // Public API for the feature scripts we add in later steps.
   window.WellbeingHub = {
