@@ -80,13 +80,19 @@ const AUTH_PER_MINUTE = 10;
 
 const ACTIVITY_IDS = new Set([
   "iq", "maths", "emoji", "scramble", "memory", "reaction", "wyr",
-  "tictactoe", "snake", "sequence", "bingo", "mood", "gratitude"
+  "tictactoe", "snake", "sequence", "bingo", "mood", "gratitude",
+  "strengths", "hobbies"
 ]);
+
+// Completing a survey is one activity worth a fixed number of points.
+const SURVEY_ACTIVITIES = new Set(["strengths", "hobbies"]);
+const SURVEY_POINTS = 10;
 
 // Only Reaction Rush is "lower is better"; every other activity is higher.
 const BETTER_HIGH = new Set([
   "iq", "maths", "emoji", "scramble", "memory", "wyr",
-  "tictactoe", "snake", "sequence", "bingo", "mood", "gratitude"
+  "tictactoe", "snake", "sequence", "bingo", "mood", "gratitude",
+  "strengths", "hobbies"
 ]);
 
 // Old demo-board names are rejected so fake players can never reappear.
@@ -768,6 +774,7 @@ function isBetter(activity, score, currentBest) {
 // unit used for the single global total (Reaction Rush rewards fast times).
 function pointsFor(activity, score) {
   if (typeof score !== "number" || !Number.isFinite(score)) return 0;
+  if (SURVEY_ACTIVITIES.has(activity)) return SURVEY_POINTS;
   if (activity === "reaction") {
     return Math.max(0, Math.min(100, Math.round(100 - score / 10)));
   }

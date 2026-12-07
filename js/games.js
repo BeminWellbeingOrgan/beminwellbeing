@@ -643,62 +643,163 @@
     level = level || currentLevel();
     var q;
     var answer;
-    var kind = Math.random();
+    var a;
+    var b;
+    var c;
+    var kind = randomInt(0, 8);
 
     if (level === 7) {
-      var a = randomInt(3, 30);
-      var b = randomInt(3, 30);
-      if (kind < 0.4) {
+      if (kind === 0) {
+        a = randomInt(3, 30);
+        b = randomInt(3, 30);
         q = a + " + " + b + " = ?";
         answer = a + b;
-      } else if (kind < 0.7) {
-        q = a + 10 + " − " + b + " = ?";
-        answer = a + 10 - b;
+      } else if (kind === 1) {
+        a = randomInt(20, 80);
+        b = randomInt(2, 19);
+        q = a + " − " + b + " = ?";
+        answer = a - b;
+      } else if (kind === 2) {
+        a = randomInt(2, 12);
+        b = randomInt(2, 12);
+        q = a + " × " + b + " = ?";
+        answer = a * b;
+      } else if (kind === 3) {
+        b = randomInt(2, 12);
+        answer = randomInt(2, 12);
+        q = b * answer + " ÷ " + b + " = ?";
+      } else if (kind === 4) {
+        a = randomInt(5, 25);
+        q = "Double " + a + " = ?";
+        answer = a * 2;
+      } else if (kind === 5) {
+        a = randomInt(10, 99);
+        q = "What is " + a + " rounded to the nearest 10?";
+        answer = Math.round(a / 10) * 10;
+      } else if (kind === 6) {
+        a = randomInt(2, 10);
+        q = "What is half of " + a * 2 + "?";
+        answer = a;
+      } else if (kind === 7) {
+        a = randomInt(2, 9);
+        q = "What is 10% of " + a * 10 + "?";
+        answer = a;
       } else {
-        var ma = randomInt(2, 12);
-        var mb = randomInt(2, 12);
-        q = ma + " × " + mb + " = ?";
-        answer = ma * mb;
+        a = randomInt(2, 10);
+        b = randomInt(2, 10);
+        q = "A rectangle is " + a + " cm by " + b + " cm. What is its area in cm²?";
+        answer = a * b;
       }
     } else if (level === 8) {
-      if (kind < 0.35) {
-        var divisor = randomInt(3, 12);
-        var result = randomInt(2, 10);
-        q = divisor * result + " ÷ " + divisor + " = ?";
-        answer = result;
-      } else if (kind < 0.7) {
-        var x = randomInt(3, 12);
-        var y = randomInt(3, 9);
-        var z = randomInt(2, 15);
-        q = x + " × " + y + " + " + z + " = ?";
-        answer = x * y + z;
+      kind = randomInt(0, 9);
+      if (kind === 0) {
+        a = randomInt(3, 12);
+        b = randomInt(3, 9);
+        c = randomInt(2, 15);
+        q = a + " × " + b + " + " + c + " = ?";
+        answer = a * b + c;
+      } else if (kind === 1) {
+        a = randomInt(3, 12);
+        b = randomInt(3, 9);
+        c = randomInt(1, a * b - 1);
+        q = a + " × " + b + " − " + c + " = ?";
+        answer = a * b - c;
+      } else if (kind === 2) {
+        a = [10, 15, 20, 25, 50][randomInt(0, 4)];
+        b = randomInt(1, 9) * 20;
+        q = a + "% of " + b + " = ?";
+        answer = (a * b) / 100;
+      } else if (kind === 3) {
+        var fractionTop = randomInt(1, 3);
+        var fractionBottom = fractionTop === 3 ? 4 : fractionTop + 1;
+        b = fractionBottom * randomInt(2, 8);
+        q = "What is " + fractionTop + "/" + fractionBottom + " of " + b + "?";
+        answer = (fractionTop * b) / fractionBottom;
+      } else if (kind === 4) {
+        a = randomInt(1, 10);
+        b = randomInt(a + 1, a + 15);
+        q = "The temperature is −" + a + "°C and rises by " + b + "°C. What is the new temperature?";
+        answer = b - a;
+      } else if (kind === 5) {
+        a = randomInt(1, 15);
+        q = "What is the mean of " + a + ", " + (a + 2) + ", " + (a + 4) + "?";
+        answer = a + 2;
+      } else if (kind === 6) {
+        a = randomInt(3, 8);
+        b = randomInt(2, 9);
+        q = a + "² + " + b + " = ?";
+        answer = a * a + b;
+      } else if (kind === 7) {
+        b = randomInt(3, 12);
+        answer = randomInt(2, 10);
+        q = b * answer + " ÷ " + b + " = ?";
+      } else if (kind === 8) {
+        a = randomInt(3, 12);
+        b = randomInt(3, 12);
+        q = "A rectangle is " + a + " cm by " + b + " cm. What is its perimeter?";
+        answer = 2 * (a + b);
       } else {
-        var high = randomInt(30, 90);
-        var low = randomInt(5, 29);
-        q = high + " − " + low + " = ?";
-        answer = high - low;
+        a = randomInt(2, 6);
+        b = a * 2;
+        q = "Share £" + (a + b) + " in the ratio 1:2. What is the larger share?";
+        answer = b;
       }
     } else {
-      if (kind < 0.25) {
-        var n = randomInt(2, 12);
-        var add = randomInt(2, 9);
-        q = n + "x + " + add + " = " + (n * n + add) + ". What is x?";
-        answer = n;
-      } else if (kind < 0.5) {
-        var square = randomInt(3, 9);
-        var extra = randomInt(2, 9);
-        q = square + "² + " + extra + " = ?";
-        answer = square * square + extra;
-      } else if (kind < 0.75) {
-        var percent = [10, 15, 20, 25, 50][randomInt(0, 4)];
-        var number = randomInt(2, 9) * 20;
-        q = percent + "% of " + number + " = ?";
-        answer = (percent * number) / 100;
+      kind = randomInt(0, 9);
+      if (kind === 0) {
+        a = randomInt(2, 6);
+        b = randomInt(2, 9);
+        answer = randomInt(2, 10);
+        q = a + "x + " + b + " = " + (a * answer + b) + ". What is x?";
+      } else if (kind === 1) {
+        a = randomInt(2, 5);
+        b = randomInt(2, 6);
+        answer = randomInt(2, 9);
+        q = a + "(x + " + b + ") = " + a * (answer + b) + ". What is x?";
+      } else if (kind === 2) {
+        a = [10, 20, 25, 50][randomInt(0, 3)];
+        b = randomInt(2, 9) * 20;
+        q = "A price of £" + b + " is " + (Math.random() < 0.5 ? "increased" : "decreased") + " by " + a + "%. By how many pounds does it change?";
+        answer = (a * b) / 100;
+      } else if (kind === 3) {
+        var decimals = [
+          { f: "1/4", d: 0.25 },
+          { f: "1/2", d: 0.5 },
+          { f: "3/4", d: 0.75 },
+          { f: "1/5", d: 0.2 },
+          { f: "2/5", d: 0.4 },
+          { f: "3/5", d: 0.6 }
+        ];
+        var chosenDecimal = decimals[randomInt(0, decimals.length - 1)];
+        q = "What is " + chosenDecimal.f + " as a decimal?";
+        answer = chosenDecimal.d;
+      } else if (kind === 4) {
+        a = randomInt(4, 13);
+        q = "What is √" + (a * a) + "?";
+        answer = a;
+      } else if (kind === 5) {
+        a = randomInt(3, 6);
+        b = randomInt(1, 3);
+        q = "2^" + a + " × 2^" + b + " = 2^? What is the missing index?";
+        answer = a + b;
+      } else if (kind === 6) {
+        a = randomInt(2, 7);
+        b = a * 2;
+        q = "Share £" + (a + b) + " in the ratio 1:2. What is the smaller share?";
+        answer = a;
+      } else if (kind === 7) {
+        a = randomInt(1, 12);
+        q = "What is the mean of " + a + ", " + (a + 2) + ", " + (a + 4) + ", " + (a + 6) + "?";
+        answer = a + 3;
+      } else if (kind === 8) {
+        a = randomInt(2, 9) * 100;
+        q = "A price of £" + a + " goes up 10% and then down 10%. What is the final price?";
+        answer = Math.round(a * 0.99);
       } else {
-        var powerA = randomInt(3, 6);
-        var powerB = randomInt(1, 3);
-        q = "2^" + powerA + " × 2^" + powerB + " = 2^? What is the missing index?";
-        answer = powerA + powerB;
+        a = [1.5, 2.5, 3.2, 4.5][randomInt(0, 3)];
+        b = randomInt(3, 4);
+        q = a + " × 10^" + b + " = ?";
+        answer = Math.round(a * Math.pow(10, b));
       }
     }
 

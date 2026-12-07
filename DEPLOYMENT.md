@@ -67,9 +67,9 @@ system fonts. You can remove the three font `<link>` tags in each HTML file.
 
 The leaderboard is shared worldwide and shows **only real accounts**. There are
 no demo rows, bots, aliases or anonymous scores. Signing up puts a username on
-the board immediately; best scores from all 13 activities sync automatically
-and one total ranking is shown to everyone. Signing out removes that player from
-the board without deleting their scores — signing back in restores the same
+the board immediately; best scores from all 15 activities (including both
+completed surveys) sync automatically and one total ranking is shown to everyone.
+Signing out removes that player from the board without deleting their scores — signing back in restores the same
 points exactly where they left off. Local progress is stored per account, so a
 brand-new account made on the same device starts at zero.
 

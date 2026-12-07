@@ -1,15 +1,27 @@
 /* ============================================================
    Wellbeing Hub — Strengths survey content
 
-   Six open questions. Students type their own answers, and the
-   words they use are matched against strength clues. Their top
-   strengths then unlock a fresh scenario every day.
+   A bank of open questions; six are picked at random for each visit.
+   Students type their own answers, and the words they use are matched
+   against strength clues. Their top strengths then unlock a fresh
+   scenario every day.
    ============================================================ */
 
 (function () {
   "use strict";
 
   window.WellbeingHubData = window.WellbeingHubData || {};
+
+  function shuffle(items) {
+    var list = items.slice();
+    for (var i = list.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = list[i];
+      list[i] = list[j];
+      list[j] = temp;
+    }
+    return list;
+  }
 
   var STRENGTHS = {
     confidence: {
@@ -104,7 +116,7 @@
     }
   };
 
-  var QUESTIONS = [
+  var QUESTION_BANK = [
     {
       type: "text",
       text: "Tell us about a time you helped someone — at school, at home or online.",
@@ -146,8 +158,67 @@
       hint: "Think about a group task, a game, a team or a friendship.",
       placeholder: "When we disagree, I usually...",
       focus: { listening: 2, teamwork: 2, leadership: 1 }
+    },
+    {
+      type: "text",
+      text: "Describe a moment you were proud of recently. What did you do to make it happen?",
+      hint: "It could be something small: finishing a task, trying again, or helping someone.",
+      placeholder: "I felt proud when...",
+      focus: { confidence: 2, perseverance: 1, leadership: 1 }
+    },
+    {
+      type: "text",
+      text: "When a friend is struggling, what do you usually do or say?",
+      hint: "Think about a real example if you can, or what you would like to do.",
+      placeholder: "When my friend is struggling, I...",
+      focus: { kindness: 2, listening: 2, teamwork: 1 }
+    },
+    {
+      type: "text",
+      text: "What is something you would love to learn or get better at, and why?",
+      hint: "There is no wrong answer — it can be a school subject, a hobby or a life skill.",
+      placeholder: "I would love to learn...",
+      focus: { curiosity: 2, perseverance: 1, creativity: 1 }
+    },
+    {
+      type: "text",
+      text: "Describe a time you worked with others to make something happen.",
+      hint: "What was your part? How did the group share the work?",
+      placeholder: "We worked together to...",
+      focus: { teamwork: 2, leadership: 1, listening: 1 }
+    },
+    {
+      type: "text",
+      text: "What do you do when you have a problem with no obvious answer?",
+      hint: "You could write about a puzzle, a disagreement, a tricky task or a mistake.",
+      placeholder: "When I get stuck, I...",
+      focus: { problemSolving: 2, perseverance: 1, curiosity: 1 }
+    },
+    {
+      type: "text",
+      text: "How do you like to express your ideas — talking, making, writing or something else?",
+      hint: "Think about the way you feel most comfortable sharing what is in your head.",
+      placeholder: "I like to express my ideas by...",
+      focus: { creativity: 2, confidence: 1, listening: 1 }
+    },
+    {
+      type: "text",
+      text: "Who is someone you admire, and what do you admire about them?",
+      hint: "They can be someone you know, someone famous, or a character.",
+      placeholder: "I admire... because...",
+      focus: { kindness: 1, listening: 1, confidence: 1, leadership: 1 }
+    },
+    {
+      type: "text",
+      text: "Describe a time you changed your mind after listening to someone.",
+      hint: "What did they say that made you think differently?",
+      placeholder: "I changed my mind when...",
+      focus: { listening: 2, curiosity: 1, teamwork: 1 }
     }
   ];
+
+  // Show six questions each visit, chosen from the wider bank.
+  var QUESTIONS = shuffle(QUESTION_BANK).slice(0, 6);
 
   var KEYWORDS = {
     confidence: [
@@ -287,7 +358,8 @@
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
   }
 
-  function scoreAnswers(answers, totals) {
+  function scoreAnswers(answers, totals, questionList) {
+    var activeQuestions = questionList && questionList.length ? questionList : QUESTIONS;
     var keywordRegexes = {};
     Object.keys(KEYWORDS).forEach(function (key) {
       keywordRegexes[key] = KEYWORDS[key].map(function (word) {
@@ -296,7 +368,7 @@
     });
 
     answers.forEach(function (text, questionIndex) {
-      var question = QUESTIONS[questionIndex] || {};
+      var question = activeQuestions[questionIndex] || {};
       var value = " " + String(text || "").toLowerCase() + " ";
       var hits = {};
 

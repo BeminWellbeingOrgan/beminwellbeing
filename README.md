@@ -11,8 +11,8 @@ Built as HTML + CSS + JavaScript with one tiny **Node server** for accounts and 
 ```
 Wellbeing CAT/
 ├── index.html          # Homepage, daily quests, feature cards, privacy, CTA
-├── strengths.html      # Feature 1: 10-question strengths survey
-├── hobbies.html        # Feature 2: 8-question hobbies survey (interest-weighted)
+├── strengths.html      # Feature 1: strengths survey (6 questions picked from a bank)
+├── hobbies.html        # Feature 2: hobbies survey (8 questions picked from a bank, interest-weighted)
 ├── good.html           # Feature 3: 15 kind challenges + "Picked for you"
 ├── games.html          # Feature 4: ten games + Year 7/8/9 difficulty bar
 ├── progress.html       # Feature 5: dashboard, profile editor, badges, streak
@@ -110,8 +110,8 @@ Notes:
 | Feature | What happens |
 | --- | --- |
 | One-time entry | First visit asks for name, age, year level (7/8/9) and interests. Saved locally and remembered on every page. Edit any time from **My Progress**. |
-| Difficulty | IQ Challenge adapts from level 1 to 10 based on your answers, up to 50 questions, then gives a rough game-style IQ estimate. Quick Maths generates easier sums for Year 7, two-step/division for Year 8 and algebra, indices, percentages and gradients for Year 9. Change the starting year from the bar on the games page. |
-| Surveys | 10 strengths questions and 8 hobbies questions with real scoring and friendly results. Hobby results give a small boost to hobbies linked to the interests entered at setup. |
+| Difficulty | IQ Challenge adapts from level 1 to 10 based on your answers, up to 50 questions, then gives a rough game-style IQ estimate. Its bank mixes maths, science, geography, history, vocabulary, spatial reasoning, data, ratios and riddles. Quick Maths draws from a wider topic mix too — money, time, fractions, averages, ratio, geometry, algebra, standard form and more. Change the starting year from the bar on the games page. |
+| Surveys | Six strengths questions and eight hobbies questions, each picked at random from a larger bank, with real scoring and friendly results. Hobby results give a small boost to hobbies linked to the interests entered at setup. |
 | Challenges | 15 real kind challenges with filters, done/undo, strength tips and three interest-based picks. |
 | Daily quests | Three fresh prompts each day on the homepage, chosen from saved interests and worded for the chosen year level. |
 | Journey | A 12-step path across the whole hub. One survey now moves you about 8% instead of 25%. |
@@ -128,8 +128,8 @@ Notes:
 | Step | What was built |
 | --- | --- |
 | ✅ 1 | Homepage, navigation, design system, working placeholder pages |
-| ✅ 2 | Discover Your Strengths survey + results (10 real questions) |
-| ✅ 3 | Discover Your Hobbies survey + recommendations (8 real questions) |
+| ✅ 2 | Discover Your Strengths survey + results (6 real questions, drawn from a bank) |
+| ✅ 3 | Discover Your Hobbies survey + recommendations (8 real questions, drawn from a bank) |
 | ✅ 4 | What Good Can You Do? challenges (15 real challenges with filters) |
 | ✅ 5 | Ten playable games with saved best scores and real IQ questions |
 | ✅ 6 | Personal Progress dashboard + clear data |
@@ -148,7 +148,7 @@ Notes:
 | Kindness Bingo | A fresh 5 × 5 card of 24 real-world kind missions plus a free centre. Detect rows, columns and diagonals; stamps and total kind acts are saved. |
 | Mood &amp; Gratitude | Five daily mood choices with gentle ideas, a 7-day check-in strip and a private gratitude jar. Includes a clear "not a mental health service" note. |
 | My Character | A CSS-drawn character with skin, hair, eyes, outfit, accessory and background choices. Earned badges appear on the character's shelf. |
-| Leaderboard | **Global board for real accounts only.** Create a username to join; best scores from all 13 activities are added automatically and the player with the most total points is first for everyone. Signing out hides you from the board while keeping your points for next time, and a new account on the same device always starts at zero. |
+| Leaderboard | **Global board for real accounts only.** Create a username to join; best scores from all 15 activities (including both completed surveys) are added automatically and the player with the most total points is first for everyone. Signing out hides you from the board while keeping your points for next time, and a new account on the same device always starts at zero. |
 | More badges | More achievements for the new games, bingo lines, gratitude, check-ins, character and leaderboard scores. The journey now has 12 steps. |
 
 Local activity data stays on the device. The only server data is your username, a password hash, and the best score from each activity you play after signing in. See **DEPLOYMENT.md** before putting it on the school website.

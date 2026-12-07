@@ -90,14 +90,20 @@
     games: true,
     bingoStats: true,
     mood: true,
-    gratitude: true
+    gratitude: true,
+    strengths: true,
+    hobbies: true
   };
   var SYNC_STATE_KEY = "leaderboardSynced";
 
   var ACTIVITY_IDS = [
     "iq", "maths", "emoji", "scramble", "memory", "reaction", "wyr",
-    "tictactoe", "snake", "sequence", "bingo", "mood", "gratitude"
+    "tictactoe", "snake", "sequence", "bingo", "mood", "gratitude",
+    "strengths", "hobbies"
   ];
+
+  // Each completed survey is one activity worth a fixed number of points.
+  var SURVEY_POINTS = 10;
 
   function api(url, options) {
     var settings = Object.assign({ credentials: "include", cache: "no-store" }, options || {});
@@ -264,10 +270,16 @@
     var bingo = hub.storage.get("bingoStats", {}) || {};
     var mood = hub.storage.get("mood", {}) || {};
     var gratitude = hub.storage.get("gratitude", []) || [];
+    var strengths = hub.storage.get("strengths", null);
+    var hobbies = hub.storage.get("hobbies", null);
 
     function best(id) {
       var record = games[id];
       return record && typeof record.best === "number" ? record.best : null;
+    }
+
+    function surveyScore(store) {
+      return store && Array.isArray(store.top) && store.top.length ? SURVEY_POINTS : null;
     }
 
     return {
@@ -281,11 +293,23 @@
       tictactoe: best("tictactoe"),
       snake: best("snake"),
       sequence: best("sequence"),
-      bingo: typeof bingo.lines === "number" ? bingo.lines : null,
-      mood: mood && typeof mood.entries === "object" && mood.entries
+      bingo: typeof bingo.lines === "number" && bingo.lines > 0 ? bingo.lines : null,
+      mood: mood && typeof mood.entries === "object" && mood.entries && Object.keys(mood.entries).length
         ? Object.keys(mood.entries).length : null,
-      gratitude: Array.isArray(gratitude) ? gratitude.length : null
+      gratitude: Array.isArray(gratitude) && gratitude.length ? gratitude.length : null,
+      strengths: surveyScore(strengths),
+      hobbies: surveyScore(hobbies)
     };
+  }
+
+  // Number of activity types this account has completed locally. Used by the
+  // progress page and leaderboard badges to stay in step with automatic sync.
+  function activityCount() {
+    if (!currentUser) return 0;
+    var scores = localScores();
+    return ACTIVITY_IDS.filter(function (id) {
+      return typeof scores[id] === "number" && isFinite(scores[id]);
+    }).length;
   }
 
   function syncScores() {
@@ -435,7 +459,8 @@
     open: open,
     close: close,
     signOut: signOut,
-    sync: syncScores
+    sync: syncScores,
+    activityCount: activityCount
   };
 
   // Use a remembered user immediately so the entry prompt does not flash

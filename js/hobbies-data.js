@@ -1,7 +1,8 @@
 /* ============================================================
    Wellbeing Hub — Hobbies survey content
-   Eight short questions that point towards activities a student
-   might enjoy, and the strength each one can practise.
+   A bank of short questions that point towards activities a student
+   might enjoy, and the strength each one can practise. Eight are
+   picked at random for each visit.
    ============================================================ */
 
 (function () {
@@ -151,7 +152,18 @@
     return { label: label, scores: scores };
   }
 
-  var QUESTIONS = [
+  function shuffle(items) {
+    var list = items.slice();
+    for (var i = list.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = list[i];
+      list[i] = list[j];
+      list[j] = temp;
+    }
+    return list;
+  }
+
+  var QUESTION_BANK = [
     {
       text: "It is a rainy Saturday and you have the afternoon to yourself. You…",
       options: [
@@ -223,8 +235,83 @@
         option("A rehearsal or practice session", "drama", "music"),
         option("Bake or cook something to share", "cooking", "nature")
       ]
+    },
+    {
+      text: "You have one free hour before dinner. You…",
+      options: [
+        option("Sketch or colour something", "drawing", "journaling"),
+        option("Read a few chapters", "reading", "journaling"),
+        option("Build or code a small project", "coding", "building"),
+        option("Make a snack or help with dinner", "cooking", "helping")
+      ]
+    },
+    {
+      text: "A friend has had a tough day. You…",
+      options: [
+        option("Make them a card or drawing", "drawing", "helping"),
+        option("Send them a favourite song", "music", "helping"),
+        option("Listen and keep them company", "helping", "journaling"),
+        option("Cook or bake them a treat", "cooking", "helping")
+      ]
+    },
+    {
+      text: "Which club would you join first?",
+      options: [
+        option("Art club", "drawing", "journaling"),
+        option("Coding or robotics club", "coding", "puzzles"),
+        option("Sports team", "teamSport", "helping"),
+        option("Drama or debate club", "drama", "music")
+      ]
+    },
+    {
+      text: "You find a quiet spot outside. You…",
+      options: [
+        option("Sketch what you can see", "drawing", "nature"),
+        option("Read in the fresh air", "reading", "nature"),
+        option("Take photos or write about it", "journaling", "nature"),
+        option("Build a den or shelter", "building", "nature")
+      ]
+    },
+    {
+      text: "Your class is making a short video. You…",
+      options: [
+        option("Act in front of the camera", "drama", "music"),
+        option("Edit the video and add effects", "coding", "drawing"),
+        option("Write the script or storyboard", "journaling", "reading"),
+        option("Make props and set pieces", "drawing", "building")
+      ]
+    },
+    {
+      text: "You have £10 to spend on a hobby. You buy…",
+      options: [
+        option("Art supplies", "drawing", "journaling"),
+        option("A new book", "reading", "journaling"),
+        option("A puzzle or board game", "puzzles", "coding"),
+        option("Ingredients to bake something", "cooking", "helping")
+      ]
+    },
+    {
+      text: "A song reminds you of a special moment. You…",
+      options: [
+        option("Sing it out loud", "music", "drama"),
+        option("Write down the memory", "journaling", "reading"),
+        option("Draw how the song feels", "drawing", "music"),
+        option("Share it with friends and dance", "teamSport", "music")
+      ]
+    },
+    {
+      text: "Which would you most like to build?",
+      options: [
+        option("A detailed model", "building", "drawing"),
+        option("A simple game", "coding", "puzzles"),
+        option("A little garden", "nature", "building"),
+        option("A meal for everyone", "cooking", "helping")
+      ]
     }
   ];
+
+  // Show eight questions each visit, chosen from the wider bank.
+  var QUESTIONS = shuffle(QUESTION_BANK).slice(0, 8);
 
   var INTEREST_HOBBY = {
     art: "drawing",

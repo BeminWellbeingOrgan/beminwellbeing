@@ -44,10 +44,7 @@
 
   function publishedCount() {
     if (!hub.auth || !hub.auth.get()) return 0;
-    var games = hub.storage.get("games", {}) || {};
-    return Object.keys(games).filter(function (id) {
-      return games[id] && typeof games[id].best === "number";
-    }).length;
+    return typeof hub.auth.activityCount === "function" ? hub.auth.activityCount() : 0;
   }
 
   function read() {
@@ -222,7 +219,7 @@
       { icon: "🌈", name: "Mood check-ins", detail: mood && mood.entries ? Object.keys(mood.entries).length + " days checked in" : "Not tried yet" },
       { icon: "✨", name: "Gratitude jar", detail: (Array.isArray(gratitude) ? gratitude.length : 0) + " good moments saved" },
       { icon: "🧑‍🎨", name: "My Character", detail: avatar ? "Character saved" : "Not created yet" },
-      { icon: "🏆", name: "Leaderboard", detail: signedIn ? published + " scores on the board" : "Not joined yet" }
+      { icon: "🏆", name: "Leaderboard", detail: signedIn ? published + " activities on the board" : "Not joined yet" }
     ];
 
     var body =

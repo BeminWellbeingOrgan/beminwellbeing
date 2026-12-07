@@ -137,9 +137,9 @@
   function renderPoints() {
     pointsEl.innerHTML =
       "<h2>How points work</h2>" +
-      '<p class="publish-intro">One scoreboard for everyone. Your best go in every activity adds to your total.</p>' +
+      '<p class="publish-intro">One scoreboard for everyone. Your best result in every activity adds to your total.</p>' +
       '<div class="publish-row"><span aria-hidden="true">🎯</span><div><strong>Play anything</strong>' +
-      "<small>Each game and wellbeing activity counts once, at your best.</small></div></div>" +
+      "<small>Each game, survey and wellbeing activity counts once, at your best.</small></div></div>" +
       '<div class="publish-row"><span aria-hidden="true">⚡</span><div><strong>Fast reactions count too</strong>' +
       "<small>For Reaction Rush, quicker times earn more points.</small></div></div>" +
       '<div class="publish-row"><span aria-hidden="true">🥇</span><div><strong>Most points is first</strong>' +

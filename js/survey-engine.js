@@ -32,11 +32,29 @@
     var answers = questions.map(function () {
       return textMode ? "" : null;
     });
+    var signature = questions
+      .map(function (question) {
+        return (
+          (question.text || "") +
+          "|" +
+          (question.type || "") +
+          "|" +
+          (question.options
+            ? question.options
+                .map(function (option) {
+                  return option.label;
+                })
+                .join(",")
+            : "")
+        );
+      })
+      .join(";;");
     var saved = hub.storage.get(config.key, null);
     var savedMatches = !!(
       saved &&
       Array.isArray(saved.answers) &&
-      saved.answers.length === questions.length
+      saved.answers.length === questions.length &&
+      saved.signature === signature
     );
     if (savedMatches && textMode) {
       savedMatches = saved.answers.every(function (answer) {
@@ -45,15 +63,14 @@
     }
     if (savedMatches) {
       answers = saved.answers.slice();
-    } else {
-      // The survey format changed (for example, options became text boxes),
-      // so old answers cannot be scored against the new questions.
-      saved = null;
     }
+    // Keep earlier results visible even when this visit's randomized question
+    // set is different; only reuse saved answers when the questions match.
 
     var index = 0;
     var screen = "intro";
     var lastScreen = null;
+    var showSaved = false;
 
     function hasAnswer(value) {
       if (textMode) return typeof value === "string" && value.trim().length >= 2;
@@ -95,7 +112,7 @@
     }
 
     function renderIntro() {
-      var hasSaved = !!(saved && saved.top && saved.top.length);
+      var hasSaved = !!(saved && saved.result && saved.result.top && saved.result.top.length);
 
       root.innerHTML =
         '<div class="survey__screen survey__intro">' +
@@ -215,27 +232,35 @@
     }
 
     function renderResults() {
-      var totals = totalsFrom(answers);
-      if (typeof config.adjustScores === "function") {
-        config.adjustScores(answers, totals);
-      }
-      var result = config.makeResults(answers, totals);
+      var result;
 
-      var store = {
-        answers: answers.slice(),
-        scores: totals,
-        top: result.top,
-        date: new Date().toISOString()
-      };
-      hub.storage.set(config.key, store);
-      saved = store;
-      hub.showToast("Your results were saved on this device ✓", "success");
-      if (hub.badges) hub.badges.check();
-      document.dispatchEvent(
-        new CustomEvent("wellbeinghub:survey", {
-          detail: { key: config.key, top: result.top, date: store.date }
-        })
-      );
+      if (showSaved && saved && saved.result) {
+        result = saved.result;
+      } else {
+        var totals = totalsFrom(answers);
+        if (typeof config.adjustScores === "function") {
+          config.adjustScores(answers, totals);
+        }
+        result = config.makeResults(answers, totals);
+
+        var store = {
+          answers: answers.slice(),
+          scores: totals,
+          top: result.top,
+          date: new Date().toISOString(),
+          signature: signature,
+          result: result
+        };
+        hub.storage.set(config.key, store);
+        saved = store;
+        hub.showToast("Your results were saved on this device ✓", "success");
+        if (hub.badges) hub.badges.check();
+        document.dispatchEvent(
+          new CustomEvent("wellbeinghub:survey", {
+            detail: { key: config.key, top: result.top, date: store.date }
+          })
+        );
+      }
 
       var cardsHTML = result.cards
         .map(function (card, cardIndex) {
@@ -331,6 +356,7 @@
       var action = actionButton.dataset.action;
 
       if (action === "start") {
+        showSaved = false;
         answers = questions.map(function () {
           return textMode ? "" : null;
         });
@@ -338,6 +364,7 @@
         screen = "quiz";
         render();
       } else if (action === "results") {
+        showSaved = true;
         screen = "results";
         render();
       } else if (action === "back") {
@@ -351,6 +378,7 @@
           index += 1;
           renderQuiz();
         } else {
+          showSaved = false;
           screen = "results";
           render();
         }

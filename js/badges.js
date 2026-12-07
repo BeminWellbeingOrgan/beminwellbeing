@@ -39,7 +39,7 @@
     { id: "mood-3", name: "Checking In", icon: "🌈", desc: "Saved 3 mood check-ins", test: function (c) { return c.mood >= 3; } },
     { id: "character", name: "Character Created", icon: "🧑‍🎨", desc: "Saved your own character", test: function (c) { return !!c.avatar; } },
     { id: "leaderboard", name: "On the Board", icon: "🏆", desc: "Joined the global leaderboard", test: function (c) { return c.published >= 1; } },
-    { id: "board-regular", name: "Board Regular", icon: "🏆", desc: "Added three scores to the leaderboard", test: function (c) { return c.published >= 3; } },
+    { id: "board-regular", name: "Board Regular", icon: "🏆", desc: "Added three activities to the leaderboard", test: function (c) { return c.published >= 3; } },
     { id: "card-shark", name: "Card Shark", icon: "🃏", desc: "Cleared all 10 Memory Match levels", test: function (c) { return !!(c.games && c.games.memory && c.games.memory.best >= 10); } },
     { id: "grid-master", name: "Grid Master", icon: "⭕", desc: "Won a round of Tic Tac Toe", test: function (c) { return !!(c.games && c.games.tictactoe && c.games.tictactoe.best >= 1); } },
     { id: "snake-charmer", name: "Snake Charmer", icon: "🐍", desc: "Collected 10 apples in Snake", test: function (c) { return !!(c.games && c.games.snake && c.games.snake.best >= 10); } },
@@ -65,14 +65,10 @@
     var bingo = hub.storage.get("bingoStats", null);
     var gratitude = hub.storage.get("gratitude", []);
     var mood = hub.storage.get("mood", null);
-    // Signed-in accounts are on the board automatically; their best game
-    // scores are synced by auth.js, so count those as published scores.
-    var published = 0;
-    if (hub.auth && hub.auth.get() && games && typeof games === "object") {
-      published = Object.keys(games).filter(function (id) {
-        return games[id] && typeof games[id].best === "number";
-      }).length;
-    }
+    // Signed-in accounts are on the board automatically; every activity type
+    // they have completed is synced by auth.js, so count those as published.
+    var published =
+      hub.auth && typeof hub.auth.activityCount === "function" ? hub.auth.activityCount() : 0;
 
     var ctx = {
       profile: hub.profile ? hub.profile.get() : null,
@@ -87,7 +83,7 @@
       gratitude: Array.isArray(gratitude) ? gratitude.length : 0,
       mood: mood && mood.entries ? Object.keys(mood.entries).length : 0,
       avatar: hub.storage.get("avatar", null),
-      published: Array.isArray(published) ? published.length : 0,
+      published: published,
       zones: [
         !!(strengths && strengths.top && strengths.top.length),
         !!(hobbies && hobbies.top && hobbies.top.length),
@@ -125,6 +121,10 @@
     },
     check: check
   };
+
+  // Leaderboard badges depend on the signed-in account, so re-check after
+  // sign-in or sign-out once auth.js has loaded.
+  document.addEventListener("wellbeinghub:auth", check);
 
   check();
 })();
