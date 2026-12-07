@@ -986,8 +986,19 @@ async function handleAuth(req, res, pathname) {
 
   try {
     if (pathname === "/api/register") {
-      if (await findUser(username)) {
-        sendJSON(res, 409, { error: "That username is taken — try another one." });
+      const existing = await findUser(username);
+      if (existing) {
+        // If they already have an account and the password matches, sign them in
+        // instead of blocking them. This fixes the common case where someone
+        // signs out and then tries to "join" again with their own account.
+        if (safeEqualStrings(existing.hash, hashPassword(password, existing.salt))) {
+          const joined = await markJoined(existing);
+          const token = await createSession(joined);
+          sendSession(res, token, isCrossSite(req));
+          sendJSON(res, 200, { ok: true, user: publicUser(joined), token: token, returned: true });
+          return;
+        }
+        sendJSON(res, 409, { error: "That username is already taken. If this is your account, press Sign in instead." });
         return;
       }
       const salt = crypto.randomBytes(16).toString("hex");
@@ -1005,7 +1016,15 @@ async function handleAuth(req, res, pathname) {
       } catch (error) {
         // Unique violation from a simultaneous sign-up with the same name.
         if (error && error.code === "23505") {
-          sendJSON(res, 409, { error: "That username is taken — try another one." });
+          const raced = await findUser(username);
+          if (raced && safeEqualStrings(raced.hash, hashPassword(password, raced.salt))) {
+            const joined = await markJoined(raced);
+            const token = await createSession(joined);
+            sendSession(res, token, isCrossSite(req));
+            sendJSON(res, 200, { ok: true, user: publicUser(joined), token: token, returned: true });
+            return;
+          }
+          sendJSON(res, 409, { error: "That username is already taken. If this is your account, press Sign in instead." });
           return;
         }
         throw error;

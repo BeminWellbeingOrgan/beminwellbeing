@@ -197,7 +197,8 @@
         body: JSON.stringify({ username: username, password: password })
       }).then(function (data) {
         authRevision += 1;
-        if (isJoin) {
+        var treatedAsNew = isJoin && !data.returned;
+        if (treatedAsNew) {
           // A new account starts at zero, even when another account was used
           // on this device before it.
           if (hub.storage && typeof hub.storage.dropLegacy === "function") {
@@ -205,14 +206,20 @@
           }
         }
         useAccount(data.user);
-        if (!isJoin && hub.storage && typeof hub.storage.claimLegacy === "function") {
+        if (!treatedAsNew && hub.storage && typeof hub.storage.claimLegacy === "function") {
           // Returning players keep the progress that was saved before accounts
           // had their own storage space.
           hub.storage.claimLegacy(currentUser);
         }
         remember(currentUser, data.token);
         close();
-        hub.showToast(isJoin ? "You're on the leaderboard! 🏆" : "Welcome back, " + currentUser.username + "!", "success");
+        var message;
+        if (treatedAsNew) {
+          message = "You're on the leaderboard! 🏆";
+        } else {
+          message = "Welcome back, " + currentUser.username + "! You're back on the leaderboard.";
+        }
+        hub.showToast(message, "success");
         document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: currentUser }));
         syncScores();
         askForProfile();
@@ -344,7 +351,7 @@
     return result;
   };
 
-  function signOut() {
+  function doSignOut() {
     return api(LOGOUT_URL, { method: "POST" }).then(function () {
       authRevision += 1;
       // Remove any signed-out leftovers so the next new account starts fresh,
@@ -359,6 +366,62 @@
       document.dispatchEvent(new CustomEvent("wellbeinghub:auth", { detail: null }));
     }).catch(function () {
       hub.showToast("Could not sign out — try again.", "info");
+    });
+  }
+
+  function signOut() {
+    // Ask first so a mis-click doesn't sign someone out.
+    if (document.getElementById("signout-confirm")) {
+      return Promise.resolve(false);
+    }
+    return new Promise(function (resolve) {
+      var wrap = document.createElement("div");
+      wrap.className = "auth-modal";
+      wrap.id = "signout-confirm";
+      wrap.setAttribute("role", "dialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.setAttribute("aria-labelledby", "signout-confirm-title");
+      wrap.innerHTML =
+        '<div class="auth-modal__card auth-modal__card--confirm">' +
+        '<div class="auth-modal__icon" aria-hidden="true">👋</div>' +
+        '<h2 id="signout-confirm-title">Sign out?</h2>' +
+        '<p>Are you sure you want to sign out? You will be taken off the leaderboard until you sign back in. Your points and progress are saved.</p>' +
+        '<div class="auth-modal__actions">' +
+        '<button class="btn btn--danger" type="button" id="signout-confirm-yes">Yes, sign out</button>' +
+        '<button class="btn btn--ghost" type="button" id="signout-confirm-no">No, stay signed in</button>' +
+        '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      document.body.classList.add("auth-locked");
+
+      function closeConfirm(result) {
+        wrap.remove();
+        if (!document.getElementById("auth-modal")) {
+          document.body.classList.remove("auth-locked");
+        }
+        resolve(result);
+      }
+
+      wrap.addEventListener("click", function (event) {
+        if (event.target === wrap) { closeConfirm(false); return; }
+        if (event.target.closest("#signout-confirm-no")) { closeConfirm(false); return; }
+        if (event.target.closest("#signout-confirm-yes")) {
+          var btn = wrap.querySelector("#signout-confirm-yes");
+          if (btn) { btn.disabled = true; btn.textContent = "Signing out…"; }
+          doSignOut().then(function () { closeConfirm(true); });
+        }
+      });
+
+      function onKey(event) {
+        if (event.key === "Escape" && document.getElementById("signout-confirm")) {
+          document.removeEventListener("keydown", onKey);
+          closeConfirm(false);
+        }
+      }
+      document.addEventListener("keydown", onKey);
+
+      var noBtn = wrap.querySelector("#signout-confirm-no");
+      if (noBtn) noBtn.focus();
     });
   }
 

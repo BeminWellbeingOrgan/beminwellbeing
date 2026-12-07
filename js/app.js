@@ -97,13 +97,16 @@
     mount.innerHTML =
       '<nav class="nav container" aria-label="Main navigation">' +
       brandHTML() +
+      '<ul class="nav__list" id="primaryNav">' +
+      navLinksHTML() +
+      "</ul>" +
+      '<div class="nav__actions">' +
+      '<div class="nav__auth" id="navAuth"></div>' +
       '<button class="nav__toggle" id="navToggle" type="button" ' +
       'aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">' +
       "<span></span><span></span><span></span>" +
       "</button>" +
-      '<ul class="nav__list" id="primaryNav">' +
-      navLinksHTML() +
-      "</ul>" +
+      "</div>" +
       "</nav>";
   }
 
@@ -143,6 +146,59 @@
 
   renderHeader();
   renderFooter();
+
+  function escHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAuthButton() {
+    var mount = document.getElementById("navAuth");
+    if (!mount) return;
+    var hub = window.WellbeingHub;
+    var user = hub && hub.auth && typeof hub.auth.get === "function" ? hub.auth.get() : null;
+    // Before auth.js finishes loading, fall back to the remembered account so
+    // the button doesn't flash the wrong state.
+    if (!user && hub && hub.storage && typeof hub.storage.get === "function") {
+      user = hub.storage.get("authUser", null);
+    }
+    if (!user) {
+      try {
+        var raw = window.localStorage.getItem("wellbeingHub:authUser");
+        user = raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        user = null;
+      }
+    }
+    if (user && user.username) {
+      mount.innerHTML =
+        '<span class="nav__user" title="Signed in">' + escHtml(user.username) + '</span>' +
+        '<button class="btn btn--danger btn--small nav__signout" type="button" id="navSignOut">Sign out</button>';
+    } else {
+      mount.innerHTML =
+        '<button class="btn btn--ghost btn--small nav__signin" type="button" id="navSignIn">Sign in</button>';
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    var hub = window.WellbeingHub;
+    if (event.target.closest("#navSignOut")) {
+      if (hub && hub.auth && typeof hub.auth.signOut === "function") hub.auth.signOut();
+      return;
+    }
+    if (event.target.closest("#navSignIn")) {
+      if (hub && hub.auth && typeof hub.auth.open === "function") hub.auth.open("login");
+    }
+  });
+
+  document.addEventListener("wellbeinghub:auth", renderAuthButton);
+  // In case auth.js has already initialised before this listener was attached.
+  window.addEventListener("load", renderAuthButton);
+  // Render once now (may show sign-in until auth confirms).
+  renderAuthButton();
 
   // Footer year.
   var yearEl = document.getElementById("year");

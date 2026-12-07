@@ -112,7 +112,11 @@
       accountEl.innerHTML =
         "<h2>Join the board</h2>" +
         "<p>Choose a username and create an account. You appear on the board straight away, with zero points until you play.</p>" +
-        '<button class="btn btn--primary" type="button" id="board-join">Create an account →</button>';
+        '<div class="board-actions">' +
+        '<button class="btn btn--primary" type="button" id="board-join">Create an account →</button>' +
+        '<button class="btn btn--ghost" type="button" id="board-signin">Sign in</button>' +
+        '</div>' +
+        '<p class="board-note">Already played before? Sign in with the same username and password to continue where you left off.</p>';
       return;
     }
 
@@ -125,7 +129,7 @@
       " points</strong><small>from " + esc(mine ? mine.activities : 0) + " activities</small></div></div>" +
       '<div class="board-actions">' +
       '<button class="btn btn--ghost" type="button" id="board-sync">Refresh my scores ↻</button>' +
-      '<button class="btn btn--ghost" type="button" id="board-signout">Sign out</button>' +
+      '<button class="btn btn--danger" type="button" id="board-signout">Sign out</button>' +
       "</div>" +
       '<p class="board-note">Signing out takes you off the board. Your points are kept and return when you sign back in.</p>';
   }
@@ -152,6 +156,7 @@
 
   accountEl.addEventListener("click", function (event) {
     if (event.target.closest("#board-join") && hub.auth) hub.auth.open("register");
+    if (event.target.closest("#board-signin") && hub.auth) hub.auth.open("login");
     if (event.target.closest("#board-sync") && hub.auth) {
       hub.auth.sync().then(load);
       hub.showToast("Checking your scores…", "info");
