@@ -197,7 +197,7 @@
     if (isBest) hub.showToast("New personal best!", "success");
   }
 
-  function finish(id, value, innerHTML) {
+  function finish(id, value, innerHTML, replayLabel) {
     saveScore(id, value);
     if (hub.badges) hub.badges.check();
     bodyEl.innerHTML =
@@ -205,7 +205,7 @@
       '<div class="game-result__actions">' +
       '<button class="btn btn--primary" type="button" data-replay="' +
       id +
-      '">Play again</button>' +
+      '">' + (replayLabel || "Play again") + '</button>' +
       '<button class="btn btn--outline" type="button" data-close-game>Back to games</button>' +
       "</div>";
   }
@@ -621,7 +621,8 @@
             cleared,
             '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🃏</span>' +
               "<h3>Level " + cleared + " cleared!</h3><p>" + moves + " moves in " + seconds + " seconds.</p>" +
-              "<small>" + (cleared < MAX_LEVELS ? "Next level unlocked — press Play again to try it." : "All 10 levels cleared. Sharp memory!") + "</small></div>"
+              "<small>" + (cleared < MAX_LEVELS ? "Next level unlocked — press Next Level to try it." : "All 10 levels cleared. Sharp memory!") + "</small></div>",
+            cleared < MAX_LEVELS ? "Next Level" : "Play again"
           );
         }
       }, 700);
