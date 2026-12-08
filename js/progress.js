@@ -38,7 +38,6 @@
     { label: "Check in with your mood", href: "mood.html", test: function (d) { return !!(d.mood && d.mood.entries && Object.keys(d.mood.entries).length); } },
     { label: "Save a gratitude note", href: "mood.html", test: function (d) { return d.gratitude.length > 0; } },
     { label: "Complete a bingo line", href: "bingo.html", test: function (d) { return !!(d.bingo && d.bingo.lines >= 1); } },
-    { label: "Create your character", href: "avatar.html", test: function (d) { return !!d.avatar; } },
     { label: "Join the global leaderboard", href: "leaderboard.html", test: function (d) { return d.published > 0 || !!(hub.auth && hub.auth.get()); } }
   ];
 
@@ -210,7 +209,6 @@
     var bingo = hub.storage.get("bingoStats", {}) || {};
     var gratitude = hub.storage.get("gratitude", []);
     var mood = hub.storage.get("mood", null);
-    var avatar = hub.storage.get("avatar", null);
     var signedIn = !!(hub.auth && hub.auth.get());
     var published = publishedCount();
 
@@ -218,7 +216,6 @@
       { icon: "💛", name: "Kindness Bingo", detail: (bingo.lines || 0) + " bingo lines · " + (bingo.doneTotal || 0) + " kind acts" },
       { icon: "🌈", name: "Mood check-ins", detail: mood && mood.entries ? Object.keys(mood.entries).length + " days checked in" : "Not tried yet" },
       { icon: "✨", name: "Gratitude jar", detail: (Array.isArray(gratitude) ? gratitude.length : 0) + " good moments saved" },
-      { icon: "🧑‍🎨", name: "My Character", detail: avatar ? "Character saved" : "Not created yet" },
       { icon: "🏆", name: "Leaderboard", detail: signedIn ? published + " activities on the board" : "Not joined yet" }
     ];
 

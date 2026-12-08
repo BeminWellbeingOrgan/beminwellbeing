@@ -26,7 +26,6 @@
       children: [
         { key: "bingo", label: "Kindness Bingo", href: "bingo.html" },
         { key: "mood", label: "Mood & Gratitude", href: "mood.html" },
-        { key: "avatar", label: "My Character", href: "avatar.html" },
         { key: "leaderboard", label: "Leaderboard", href: "leaderboard.html" }
       ]
     },

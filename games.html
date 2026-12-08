@@ -34,10 +34,10 @@
       <section class="section">
         <div class="container">
           <p class="game-note" data-reveal>
-            Pick a game below. Your best score is saved only on this device, so you can try to beat it later.
+            Pick a game below. Choose Easy, Medium or Hard inside each game — the difficulty now changes how the game plays. Your best score is saved only on this device.
           </p>
 
-          <div class="level-bar" id="level-bar" aria-label="Choose difficulty" data-reveal></div>
+          <div class="level-bar" id="level-bar" aria-label="Choose question level" data-reveal></div>
 
           <div class="game-grid" id="game-grid" data-reveal>
             <p>Loading games…</p>
@@ -56,6 +56,7 @@
               </div>
               <button class="btn btn--ghost" type="button" data-close-game>Close game</button>
             </header>
+            <div id="game-difficulty"></div>
             <div id="game-body"></div>
           </section>
         </div>

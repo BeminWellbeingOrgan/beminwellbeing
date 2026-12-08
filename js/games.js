@@ -18,6 +18,7 @@
   var stageEl = document.getElementById("game-stage");
   var titleEl = document.getElementById("game-title");
   var subtitleEl = document.getElementById("game-subtitle");
+  var difficultyEl = document.getElementById("game-difficulty");
   var bodyEl = document.getElementById("game-body");
   if (!gridEl || !stageEl || !titleEl || !subtitleEl || !bodyEl) return;
 
@@ -115,6 +116,7 @@
   ];
 
   var active = null;
+  var currentGameId = null;
 
   function getGame(id) {
     return GAMES.find(function (game) {
@@ -220,13 +222,19 @@
     var game = getGame(id);
     if (!game) return;
     stopActive();
+    currentGameId = id;
 
     titleEl.textContent = game.name;
-    subtitleEl.textContent =
-      game.tag +
-      (game.id === "iq" || game.id === "maths" ? " · Year " + currentLevel() : "") +
-      " · " +
-      game.desc;
+    subtitleEl.textContent = game.tag + " · " + game.desc;
+    if (difficultyEl) {
+      if (id === "wyr") {
+        difficultyEl.innerHTML = "";
+        difficultyEl.hidden = true;
+      } else {
+        difficultyEl.hidden = false;
+        difficultyEl.innerHTML = renderDifficultyBar(id);
+      }
+    }
     stageEl.hidden = false;
     stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -244,7 +252,12 @@
 
   function closeGame() {
     stopActive();
+    currentGameId = null;
     stageEl.hidden = true;
+    if (difficultyEl) {
+      difficultyEl.innerHTML = "";
+      difficultyEl.hidden = true;
+    }
     renderGrid();
     gridEl.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -283,6 +296,54 @@
     return [7, 8, 9].indexOf(year) === -1 ? 7 : year;
   }
 
+  function getDifficulty(id) {
+    var record = saved[id] || {};
+    var value = record.difficulty || "medium";
+    return ["easy", "medium", "hard"].indexOf(value) === -1 ? "medium" : value;
+  }
+
+  function setDifficulty(id, value) {
+    if (["easy", "medium", "hard"].indexOf(value) === -1) return;
+    var record = saved[id] || { best: null, plays: 0 };
+    record.difficulty = value;
+    saved[id] = record;
+    hub.storage.set(KEY, saved);
+  }
+
+  function difficultyLabel(value) {
+    return value === "easy" ? "Easy" : value === "hard" ? "Hard" : "Medium";
+  }
+
+  function renderDifficultyBar(id) {
+    var current = getDifficulty(id);
+    var options = ["easy", "medium", "hard"];
+    return (
+      '<div class="difficulty-bar" aria-label="Choose difficulty">' +
+      '<span class="difficulty-bar__label">Difficulty</span>' +
+      options
+        .map(function (option) {
+          return (
+            '<button type="button" class="difficulty-chip' +
+            (option === current ? " is-active" : "") +
+            '" data-difficulty="' + option + '" aria-pressed="' + (option === current) + '">' +
+            difficultyLabel(option) +
+            "</button>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+
+  function mathsLevelForDifficulty() {
+    var d = getDifficulty("maths");
+    if (d === "easy") return 7;
+    if (d === "hard") return 9;
+    // medium: respect profile year if set, otherwise 8
+    var profileYear = currentLevel();
+    return profileYear === 7 ? 7 : profileYear === 9 ? 9 : 8;
+  }
+
   function getIQBank() {
     var data = window.WellbeingHubData && window.WellbeingHubData.iq;
     return (data && data.bank) || [];
@@ -304,7 +365,7 @@
     if (!bar) return;
     var level = currentLevel();
     bar.innerHTML =
-      "<span>Difficulty</span>" +
+      "<span>Question level</span>" +
       [7, 8, 9]
         .map(function (year) {
           return (
@@ -320,14 +381,16 @@
             "</button>"
           );
         })
-        .join("");
+        .join("") +
+      '<span class="level-bar__note">Used for Maths & IQ question level</span>';
   }
 
   function startIQ() {
     var bank = getIQBank();
-    var maxQuestions = 50;
+    var diff = getDifficulty("iq");
+    var maxQuestions = diff === "easy" ? 20 : diff === "hard" ? 50 : 35;
     var startingYear = currentLevel();
-    var level = startingYear === 7 ? 3 : startingYear === 9 ? 7 : 5;
+    var level = diff === "easy" ? 2 : diff === "hard" ? 8 : (startingYear === 7 ? 3 : startingYear === 9 ? 7 : 5);
     var streak = 0;
     var used = {};
     var current = null;
@@ -378,7 +441,9 @@
         streak = streak < 0 ? streak - 1 : -1;
         level -= streak <= -2 ? 2 : 1;
       }
-      level = Math.max(1, Math.min(10, level));
+      var minLevel = diff === "hard" ? 4 : 1;
+      var maxLevel = diff === "easy" ? 7 : 10;
+      level = Math.max(minLevel, Math.min(maxLevel, level));
     }
 
     function render() {
@@ -485,11 +550,14 @@
 
   /* ---------- Game 2: Memory Match ---------- */
   function startMemory() {
-    var MAX_LEVELS = 10;
-    var pool = ["🍎", "⭐", "🎈", "🐻", "🌈", "🍀", "🚀", "🎧", "🧊", "🪐", "🎲", "🌙"];
+    var diff = getDifficulty("memory");
+    var MAX_LEVELS = diff === "hard" ? 12 : 10;
+    var pool = ["🍎", "⭐", "🎈", "🐻", "🌈", "🍀", "🚀", "🎧", "🧊", "🪐", "🎲", "🌙", "🎯", "🍕"];
     var unlocked = Number(hub.storage.get("memoryLevel", 1)) || 1;
     unlocked = Math.max(1, Math.min(MAX_LEVELS, unlocked));
     var level = unlocked;
+    var flipBackMs = diff === "easy" ? 1100 : diff === "hard" ? 420 : 700;
+    var pairBonus = diff === "easy" ? 1 : diff === "hard" ? 3 : 2;
     var emojis;
     var deck;
     var flipped;
@@ -502,12 +570,14 @@
 
     function columnsFor(pairCount) {
       var cards = pairCount * 2;
-      return cards <= 16 ? 4 : cards <= 20 ? 5 : 6;
+      if (cards <= 12) return 4;
+      if (cards <= 20) return 5;
+      return 6;
     }
 
     function setupLevel(nextLevel) {
       level = Math.max(1, Math.min(MAX_LEVELS, nextLevel));
-      var pairCount = level + 2;
+      var pairCount = Math.min(pool.length, level + pairBonus);
       emojis = pool.slice(0, pairCount);
       deck = shuffle(
         emojis.concat(emojis).map(function (emoji) {
@@ -620,12 +690,12 @@
             "memory",
             cleared,
             '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🃏</span>' +
-              "<h3>Level " + cleared + " cleared!</h3><p>" + moves + " moves in " + seconds + " seconds.</p>" +
-              "<small>" + (cleared < MAX_LEVELS ? "Next level unlocked — press Next Level to try it." : "All 10 levels cleared. Sharp memory!") + "</small></div>",
+              "<h3>Level " + cleared + " cleared!</h3><p>" + moves + " moves in " + seconds + " seconds. (" + difficultyLabel(diff) + " mode)</p>" +
+              "<small>" + (cleared < MAX_LEVELS ? "Next level unlocked — press Next Level to try it." : "All " + MAX_LEVELS + " levels cleared. Sharp memory!") + "</small></div>",
             cleared < MAX_LEVELS ? "Next Level" : "Play again"
           );
         }
-      }, 700);
+      }, flipBackMs);
     };
 
     setupLevel(level);
@@ -823,15 +893,18 @@
   }
 
   function startMaths() {
+    var diff = getDifficulty("maths");
+    var total = diff === "easy" ? 8 : diff === "hard" ? 12 : 10;
+    var level = diff === "easy" ? 7 : diff === "hard" ? 9 : mathsLevelForDifficulty();
     var questions = [];
-    for (var i = 0; i < 10; i += 1) questions.push(makeMathsQuestion(currentLevel()));
+    for (var i = 0; i < total; i += 1) questions.push(makeMathsQuestion(level));
 
     var index = 0;
     var picks = [];
 
     function score() {
-      return questions.reduce(function (total, question, questionIndex) {
-        return total + (picks[questionIndex] === question.answer ? 1 : 0);
+      return questions.reduce(function (totalScore, question, questionIndex) {
+        return totalScore + (picks[questionIndex] === question.answer ? 1 : 0);
       }, 0);
     }
 
@@ -864,10 +937,10 @@
         '<div class="game-round">' +
         '<div class="game-round__top"><strong>Question ' +
         (index + 1) +
-        " of 10</strong><span>Score: " +
+        " of " + total + "</strong><span>Score: " +
         score() +
-        "</span></div>" +
-        progressBar(index, 10) +
+        " · " + difficultyLabel(diff) + " (Year " + level + ")</span></div>" +
+        progressBar(index, total) +
         '<h3 class="game-question maths-question">' +
         esc(question.q) +
         "</h3>" +
@@ -881,7 +954,7 @@
             (isCorrect ? "Nice work!" : "The answer is " + question.answer + ".") +
             "</strong></div>" +
             '<button class="btn btn--primary" type="button" data-next>' +
-            (index === 9 ? "See my results ✓" : "Next sum →") +
+            (index === total - 1 ? "See my results ✓" : "Next sum →") +
             "</button>"
           : '<p class="game-tip">Choose the answer you think is right.</p>') +
         "</div>";
@@ -896,15 +969,16 @@
       }
       if (!event.target.closest("[data-next]")) return;
 
-      if (index < 9) {
+      if (index < total - 1) {
         index += 1;
         render();
       } else {
         var finalScore = score();
+        var percent = finalScore / total;
         var message =
-          finalScore >= 9
+          percent >= 0.9
             ? "Super fast and accurate!"
-            : finalScore >= 6
+            : percent >= 0.6
             ? "Strong work — keep practising."
             : "Good try. Accuracy grows with practice.";
         finish(
@@ -913,9 +987,9 @@
           '<div class="game-result"><span class="game-result__icon" aria-hidden="true">⚡</span>' +
             "<h3>" +
             finalScore +
-            " / 10 right</h3><p>" +
+            " / " + total + " right</h3><p>" +
             message +
-            "</p><small>Take your time if you want — there is no timer here.</small></div>"
+            "</p><small>" + difficultyLabel(diff) + " mode · Year " + level + " questions. Take your time if you want — there is no timer here.</small></div>"
         );
       }
     };
@@ -930,7 +1004,10 @@
 
   /* ---------- Game 4: Reaction Rush ---------- */
   function startReaction() {
-    var totalRounds = 5;
+    var diff = getDifficulty("reaction");
+    var totalRounds = diff === "easy" ? 3 : diff === "hard" ? 7 : 5;
+    var delayMin = diff === "easy" ? 1500 : diff === "hard" ? 700 : 1200;
+    var delayMax = diff === "easy" ? 3500 : diff === "hard" ? 2200 : 3200;
     var round = 0;
     var times = [];
     var phase = "ready";
@@ -980,7 +1057,7 @@
         (round + 1) +
         " / " +
         totalRounds +
-        "</span></div>" +
+        " · " + difficultyLabel(diff) + "</span></div>" +
         progressBar(round, totalRounds) +
         '<button type="button" class="' +
         buttonClass +
@@ -1010,7 +1087,7 @@
           phase = "go";
           startAt = Date.now();
           render();
-        }, randomInt(1200, 3200));
+        }, randomInt(delayMin, delayMax));
         return;
       }
 
@@ -1043,12 +1120,12 @@
               "<h3>" +
               averageMs +
               " ms average</h3><p>" +
-              (averageMs < 300
+              (averageMs < 280
                 ? "Lightning fast!"
-                : averageMs < 500
+                : averageMs < 450
                 ? "Great reaction time!"
                 : "Nice focus — try again to beat it.") +
-              "</p><small>Your fastest round: " +
+              "</p><small>" + difficultyLabel(diff) + " mode · Fastest round: " +
               Math.min.apply(null, times) +
               " ms</small></div>"
           );
@@ -1070,9 +1147,11 @@
 
   /* ---------- Quick game 1: Emoji Guess ---------- */
   function startEmoji() {
+    var diff = getDifficulty("emoji");
+    var total = diff === "easy" ? 6 : diff === "hard" ? 10 : 8;
     var source = (window.WellbeingHubMiniData && window.WellbeingHubMiniData.emoji) || [];
     var questions = shuffle(source)
-      .slice(0, 8)
+      .slice(0, total)
       .map(function (item) {
         return { icon: item.icon, answer: item.answer, options: shuffle(item.options.slice()) };
       });
@@ -1158,13 +1237,13 @@
           '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🔤</span>' +
             "<h3>" +
             finalScore +
-            " / 8 right</h3><p>" +
-            (finalScore === 8
+            " / " + questions.length + " right</h3><p>" +
+            (finalScore === questions.length
               ? "Emoji expert! You read every clue."
-              : finalScore >= 5
+              : finalScore >= Math.ceil(questions.length * 0.6)
               ? "Great eye — you got most of them."
               : "Nice try. Have another go and see if you beat it.") +
-            "</p><small>No speed pressure here — just a quick fun break.</small></div>"
+            "</p><small>" + difficultyLabel(diff) + " mode · No speed pressure here — just a quick fun break.</small></div>"
         );
       }
     };
@@ -1186,9 +1265,17 @@
   }
 
   function startScramble() {
+    var diff = getDifficulty("scramble");
+    var total = diff === "easy" ? 6 : diff === "hard" ? 10 : 8;
     var source = (window.WellbeingHubMiniData && window.WellbeingHubMiniData.scramble) || [];
-    var questions = shuffle(source)
-      .slice(0, 8)
+    var filtered = source.filter(function (item) {
+      if (diff === "easy") return item.word.length <= 6;
+      if (diff === "hard") return item.word.length >= 6;
+      return true;
+    });
+    if (filtered.length < total) filtered = source.slice();
+    var questions = shuffle(filtered)
+      .slice(0, total)
       .map(function (item) {
         return { word: item.word, hint: item.hint, scrambled: scrambleWord(item.word) };
       });
@@ -1240,11 +1327,14 @@
             '<button class="btn btn--primary" type="button" data-check>Check</button>' +
             "</div>" +
             '<div class="scramble-tools">' +
-            '<button class="btn btn--ghost" type="button" data-hint>' +
-            (hintOn ? "Hint: " + esc(masked) : "Show a hint 💡") +
-            "</button>" +
+            (diff === "hard"
+              ? ""
+              : '<button class="btn btn--ghost" type="button" data-hint>' +
+                (hintOn ? "Hint: " + esc(masked) : "Show a hint 💡") +
+                "</button>") +
             '<button class="btn btn--ghost" type="button" data-skip>Skip this one →</button>' +
-            "</div>") +
+            "</div>" +
+            (diff === "hard" ? '<p class="game-tip">Hard mode: no hints.</p>' : "")) +
         "</div>";
     }
 
@@ -1291,13 +1381,13 @@
           '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🔀</span>' +
             "<h3>" +
             correct +
-            " / 8 words</h3><p>" +
-            (correct === 8
+            " / " + questions.length + " words</h3><p>" +
+            (correct === questions.length
               ? "Word wizard! Every letter found its place."
-              : correct >= 5
+              : correct >= Math.ceil(questions.length * 0.6)
               ? "Great word power — try again to beat your score."
               : "Good effort. Hints are there to help you learn.") +
-            "</p><small>Scrambling is practice, never a test you need to worry about.</small></div>"
+            "</p><small>" + difficultyLabel(diff) + " mode · Scrambling is practice, never a test you need to worry about.</small></div>"
         );
       }
     };
@@ -1432,6 +1522,7 @@
       [0, 4, 8], [2, 4, 6]
     ];
     var TOTAL = 3;
+    var diff = getDifficulty("tictactoe");
     var mode = "bot";
     var board = ["", "", "", "", "", "", "", "", ""];
     var round = 1;
@@ -1483,8 +1574,12 @@
     function bestMove() {
       var cells = emptyCells();
       if (!cells.length) return null;
-      // A little randomness keeps the bot beatable and the game fun.
-      if (Math.random() < 0.3) return cells[randomInt(0, cells.length - 1)];
+      var randomChance = diff === "easy" ? 0.8 : diff === "hard" ? 0 : 0.3;
+      // On easy/medium the bot sometimes plays randomly so it feels fair.
+      if (Math.random() < randomChance) return cells[randomInt(0, cells.length - 1)];
+      // On hard (and sometimes medium) play the best move.
+      // Add a small opening-book preference for center/corners on hard.
+      if (diff === "hard" && cells.length === 9) return 4;
       var choice = cells[0];
       var best = -Infinity;
       cells.forEach(function (index) {
@@ -1501,7 +1596,9 @@
 
     function render(message) {
       var status = message ||
-        (mode === "bot" ? "You are X. The bot is O." : "Player 1 is X. Player 2 is O.");
+        (mode === "bot"
+          ? "You are X. The bot is O. (" + difficultyLabel(diff) + " bot)"
+          : "Player 1 is X. Player 2 is O.");
       var cellsHTML = board.map(function (value, index) {
         return (
           '<button type="button" class="ttt-cell' +
@@ -1576,7 +1673,7 @@
             "<h3>" + wins + " / " + TOTAL + " " + label + "</h3>" +
             "<p>" + draws + " draw" + (draws === 1 ? "" : "s") +
             " and " + Math.max(0, TOTAL - wins - draws) + " losses.</p>" +
-            "<small>Three in a row never gets old.</small></div>"
+            "<small>" + (mode === "bot" ? difficultyLabel(diff) + " bot · " : "") + "Three in a row never gets old.</small></div>"
         );
         return;
       }
@@ -1624,8 +1721,13 @@
 
   /* ---------- Game 9: Snake ---------- */
   function startSnake() {
+    var diff = getDifficulty("snake");
     var SIZE = 14;
-    var interval = 165;
+    var startInterval = diff === "easy" ? 210 : diff === "hard" ? 105 : 165;
+    var minInterval = diff === "easy" ? 130 : diff === "hard" ? 60 : 90;
+    var speedStep = diff === "easy" ? 8 : diff === "hard" ? 15 : 12;
+    var wallsKill = diff === "hard";
+    var interval = startInterval;
     var snake;
     var direction;
     var nextDirection;
@@ -1649,6 +1751,7 @@
       direction = { x: 1, y: 0 };
       nextDirection = direction;
       score = 0;
+      interval = startInterval;
       started = false;
       playing = false;
       window.clearInterval(ticker);
@@ -1671,7 +1774,7 @@
       bodyEl.innerHTML =
         '<div class="snake-game">' +
         '<div class="game-round__top"><strong>Apples: ' + score + "</strong>" +
-        "<span>Use arrow keys or the buttons below</span></div>" +
+        "<span>" + difficultyLabel(diff) + " · " + (wallsKill ? "Walls end the run" : "Edges wrap around") + "</span></div>" +
         '<div class="snake-board">' + cells + "</div>" +
         '<div class="snake-pad">' +
         '<button type="button" class="snake-up" data-dir="up" aria-label="Up">↑</button>' +
@@ -1696,15 +1799,23 @@
         score,
         '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🐍</span>' +
           "<h3>You collected " + score + (score === 1 ? " apple" : " apples") + "</h3>" +
-          "<p>You wrap around the edges — just watch your own tail.</p></div>"
+          "<p>" + (wallsKill ? "Hard mode: hitting the wall ends the run." : "You wrap around the edges — just watch your own tail.") + "</p>" +
+          "<small>" + difficultyLabel(diff) + " mode</small></div>"
       );
     }
 
     function step() {
       direction = nextDirection;
       var head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
-      head.x = (head.x + SIZE) % SIZE;
-      head.y = (head.y + SIZE) % SIZE;
+      if (wallsKill) {
+        if (head.x < 0 || head.x >= SIZE || head.y < 0 || head.y >= SIZE) {
+          gameOver();
+          return;
+        }
+      } else {
+        head.x = (head.x + SIZE) % SIZE;
+        head.y = (head.y + SIZE) % SIZE;
+      }
       var self = snake.some(function (part) { return part.x === head.x && part.y === head.y; });
       if (self) {
         gameOver();
@@ -1714,8 +1825,8 @@
       if (head.x === food.x && head.y === food.y) {
         score += 1;
         placeFood();
-        if (score % 5 === 0 && interval > 90) {
-          interval -= 12;
+        if (score % 4 === 0 && interval > minInterval) {
+          interval = Math.max(minInterval, interval - speedStep);
           window.clearInterval(ticker);
           ticker = window.setInterval(step, interval);
         }
@@ -1778,6 +1889,9 @@
 
   /* ---------- Game 10: Sequence Flash ---------- */
   function startSequence() {
+    var diff = getDifficulty("sequence");
+    var flashMs = diff === "easy" ? 450 : diff === "hard" ? 200 : 320;
+    var gapMs = diff === "easy" ? 800 : diff === "hard" ? 420 : 620;
     var sequence = [];
     var inputIndex = 0;
     var round = 0;
@@ -1811,7 +1925,7 @@
       var pad = bodyEl.querySelector('[data-pad="' + index + '"]');
       if (!pad) return;
       pad.classList.add("is-lit");
-      later(function () { pad.classList.remove("is-lit"); }, 320);
+      later(function () { pad.classList.remove("is-lit"); }, flashMs);
     }
 
     function nextRound() {
@@ -1819,14 +1933,14 @@
       sequence.push(randomInt(0, 3));
       inputIndex = 0;
       showing = true;
-      render("Watch closely…");
+      render("Watch closely… (" + difficultyLabel(diff) + ")");
       sequence.forEach(function (pad, index) {
-        later(function () { flash(pad); }, 500 + index * 620);
+        later(function () { flash(pad); }, 500 + index * gapMs);
       });
       later(function () {
         showing = false;
         render("Your turn — repeat the pattern.");
-      }, 500 + sequence.length * 620);
+      }, 500 + sequence.length * gapMs);
     }
 
     function press(index) {
@@ -1840,7 +1954,7 @@
           '<div class="game-result"><span class="game-result__icon" aria-hidden="true">🎛️</span>' +
             "<h3>You reached round " + round + "</h3>" +
             "<p>Longest pattern repeated: " + score + ".</p>" +
-            "<small>Play it again and try to beat your best.</small></div>"
+            "<small>" + difficultyLabel(diff) + " mode. Play it again and try to beat your best.</small></div>"
         );
         return;
       }
@@ -1883,8 +1997,11 @@
       hub.storage.set("profile", profile);
       renderLevelBar();
       renderGrid();
-      hub.showToast("Difficulty set to Year " + profile.year + ".");
+      hub.showToast("Question level set to Year " + profile.year + ".");
       document.dispatchEvent(new CustomEvent("wellbeinghub:profile"));
+      if (currentGameId === "iq" || currentGameId === "maths") {
+        openGame(currentGameId);
+      }
     });
   }
 
@@ -1899,6 +2016,16 @@
   });
 
   stageEl.addEventListener("click", function (event) {
+    var diff = event.target.closest("[data-difficulty]");
+    if (diff && currentGameId) {
+      var next = diff.dataset.difficulty;
+      if (next === getDifficulty(currentGameId)) return;
+      setDifficulty(currentGameId, next);
+      if (difficultyEl) difficultyEl.innerHTML = renderDifficultyBar(currentGameId);
+      openGame(currentGameId);
+      hub.showToast("Difficulty set to " + difficultyLabel(next) + ".");
+      return;
+    }
     var replay = event.target.closest("[data-replay]");
     if (replay) {
       openGame(replay.dataset.replay);
